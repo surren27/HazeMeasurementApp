@@ -1,0 +1,36 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Ignore IDE and generated files
+.idea/
+.gradle/
+**/build/
+
+# Local machine configuration
+local.properties
+
+# Native build files
+.cxx/
+.externalNativeBuild/
+
+# Generated files
+captures/
+*.apk
+*.aab
+
+# Signing credentials
+*.jks
+*.keystore

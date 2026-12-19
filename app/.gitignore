@@ -1,0 +1,26 @@
+# Gradle
+.gradle/
+**/build/
+
+# Android Studio
+.idea/
+*.iml
+
+# Local machine configuration
+local.properties
+
+# Kotlin
+.kotlin/
+
+# Native build files
+.cxx/
+.externalNativeBuild/
+
+# Generated files
+captures/
+*.apk
+*.aab
+
+# Signing credentials
+*.jks
+*.keystore
