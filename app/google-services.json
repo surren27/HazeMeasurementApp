@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "568170581429",
+    "project_id": "hazemeasurementapp",
+    "storage_bucket": "hazemeasurementapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:568170581429:android:a150b2f58627e3507addfc",
+        "android_client_info": {
+          "package_name": "com.example.hazemeasurementapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDg8VxBBBX88iChazBBScKslhblUBIy0U4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
