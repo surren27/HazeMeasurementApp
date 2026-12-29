@@ -182,8 +182,13 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupModuleNavigation() {
 
-        cardMeasurement.setOnClickListener(v ->
-                showModuleMessage("Haze Measurement & Location"));
+        cardMeasurement.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    RecordHazeActivity.class
+            );
+            startActivity(intent);
+        });
 
         cardHistory.setOnClickListener(v ->
                 startActivity(new Intent(
