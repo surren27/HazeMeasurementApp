@@ -536,8 +536,9 @@ public class RecordHazeActivity extends AppCompatActivity
         String recommendation = ApiClassifier.getRecommendation(apiValue);
 
         long now = System.currentTimeMillis();
-        String date = new SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        String date = new SimpleDateFormat("dd/MM/yyyy", Locale.US)
                 .format(new Date(now));
+
         String time = new SimpleDateFormat("HH:mm:ss", Locale.US)
                 .format(new Date(now));
 
