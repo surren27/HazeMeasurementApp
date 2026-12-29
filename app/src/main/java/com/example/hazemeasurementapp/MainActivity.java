@@ -32,6 +32,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.hazemeasurementapp.activities.HazeReportActivity;
 import com.example.hazemeasurementapp.database.FirebaseHelper;
 import com.example.hazemeasurementapp.models.HazeMeasurement;
 import com.example.hazemeasurementapp.utils.ApiClassifier;
@@ -192,7 +193,10 @@ public class MainActivity extends AppCompatActivity {
                 )));
 
         cardReports.setOnClickListener(v ->
-                showModuleMessage("Reports & Recommendations"));
+                startActivity(new Intent(
+                        MainActivity.this,
+                        HazeReportActivity.class
+                )));
     }
 
     // LOCATION SELECTION

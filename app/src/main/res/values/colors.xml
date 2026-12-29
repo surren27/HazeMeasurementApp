@@ -21,6 +21,10 @@
     <color name="api_hazardous">#6B1E3A</color>
     <color name="api_invalid">#757575</color>
 
-
+    <!-- Card Tints and Dividers for Haze Report & Recommendation-->
+    <color name="teal_tint_bg">#E6F4F2</color>
+    <color name="card_divider">#DCE8E6</color>
+    <color name="warning_tint_bg">#FFF6E5</color>
+    <color name="sensor_card_bg">#F0F7F6</color>
 
 </resources>
