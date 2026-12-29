@@ -33,6 +33,15 @@
         <activity
             android:name=".MeasurementDetailsActivity"
             android:exported="false" />
+        <activity
+            android:name=".activities.HazeReportActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ApiComparisonActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.HazeRecommendationActivity"
+            android:exported="false" />
 
     </application>
 
