@@ -10,6 +10,8 @@
     <color name="soft_white">#F5F8F7</color>
     <color name="surface_white">#FFFFFF</color>
     <color name="dark_text">#172A2A</color>
+    <color name="light_text">#88888A</color>
+
 
     <!-- API Status Colours -->
     <color name="api_good">#2E9D62</color>
@@ -18,5 +20,7 @@
     <color name="api_very_unhealthy">#D94A4A</color>
     <color name="api_hazardous">#6B1E3A</color>
     <color name="api_invalid">#757575</color>
+
+
 
 </resources>

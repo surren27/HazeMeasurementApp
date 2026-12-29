@@ -64,7 +64,7 @@ public class MainActivity extends AppCompatActivity {
                 showModuleMessage("Air Quality Dashboard"));
 
         cardHistory.setOnClickListener(v ->
-                showModuleMessage("Haze History"));
+                startActivity(new android.content.Intent(MainActivity.this, HazeHistoryActivity.class)));
 
         cardReports.setOnClickListener(v ->
                 showModuleMessage("Reports & Recommendations"));
