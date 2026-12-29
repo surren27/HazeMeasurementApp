@@ -16,6 +16,9 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.content.Intent;
+
+
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -23,6 +26,13 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.hazemeasurementapp.database.FirebaseAuthHelper;
+import com.example.hazemeasurementapp.database.FirebaseHelper;
+import com.example.hazemeasurementapp.models.HazeMeasurement;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.ValueEventListener;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -38,8 +48,9 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
     private RecyclerView rvSearchResults;
 
     private HazeHistoryAdapter adapter;
-    private final List<HazeHistoryAdapter.HazeItem> allRecords = new ArrayList<>();
-    private final List<HazeHistoryAdapter.HazeItem> searchResults = new ArrayList<>();
+    private final List<HazeMeasurement> allRecords = new ArrayList<>();
+    private final List<HazeMeasurement> searchResults = new ArrayList<>();
+    private ValueEventListener measurementsListener;
 
     private LocationManager locationManager;
     private LocationListener locationListener;
@@ -47,7 +58,7 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_search_measurement);
+        setContentView(R.layout.search_page_in_haze_history);
 
         btnSearchBack = findViewById(R.id.btnSearchBack);
         btnNearMe = findViewById(R.id.btnNearMe);
@@ -58,11 +69,9 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
 
         rvSearchResults.setLayoutManager(new LinearLayoutManager(this));
         adapter = new HazeHistoryAdapter(searchResults, item -> {
-            Toast.makeText(
-                    this,
-                    "Selected: " + item.locationName + " (API " + item.apiReading + ")",
-                    Toast.LENGTH_SHORT
-            ).show();
+            Intent intent = new Intent(SearchActivityInHazeHistory.this, MeasurementDetailsActivity.class);
+            intent.putExtra(MeasurementDetailsActivity.EXTRA_RECORD_ID, item.getRecordID());
+            startActivity(intent);
         });
         rvSearchResults.setAdapter(adapter);
 
@@ -87,18 +96,52 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
             }
         });
 
-        loadSampleRecords();
+        signInAndLoadRecords();
     }
 
-    private void loadSampleRecords() {
-        allRecords.clear();
-        allRecords.add(new HazeHistoryAdapter.HazeItem("H001", "Shah Alam", "Selangor", "26/12/2026", "11:00 AM", 40, "Good", 1));
-        allRecords.add(new HazeHistoryAdapter.HazeItem("H002", "Kuantan", "Pahang", "26/12/2026", "11:00 AM", 75, "Moderate", 1));
-        allRecords.add(new HazeHistoryAdapter.HazeItem("H003", "Miri", "Sarawak", "24/12/2026", "10:00 AM", 102, "Unhealthy", 3));
-        allRecords.add(new HazeHistoryAdapter.HazeItem("H004", "Kota Kinabalu", "Sabah", "21/12/2026", "11:00 AM", 220, "Very Unhealthy", 5));
-        allRecords.add(new HazeHistoryAdapter.HazeItem("H005", "Kuala Terengganu", "Terengganu", "12/12/2026", "11:00 AM", 310, "Hazardous", 14));
+    private void signInAndLoadRecords() {
+        FirebaseAuthHelper.ensureSignedIn(new FirebaseAuthHelper.AuthCallback() {
+            @Override
+            public void onSuccess() {
+                loadRecordsFromFirebase();
+            }
 
-        filterRecords("");
+            @Override
+            public void onFailure(Exception exception) {
+                Toast.makeText(SearchActivityInHazeHistory.this,
+                        "Firebase sign-in failed: " + exception.getMessage(),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void loadRecordsFromFirebase() {
+        measurementsListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                allRecords.clear();
+                for (DataSnapshot child : snapshot.getChildren()) {
+                    HazeMeasurement item = child.getValue(HazeMeasurement.class);
+                    if (item != null) {
+                        if (item.getRecordID() == null || item.getRecordID().isEmpty()) {
+                            item.setRecordID(child.getKey());
+                        }
+                        allRecords.add(item);
+                    }
+                }
+                filterRecords(etSearchQuery.getText().toString());
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Toast.makeText(SearchActivityInHazeHistory.this,
+                        "Failed to load records: " + error.getMessage(),
+                        Toast.LENGTH_SHORT).show();
+            }
+        };
+
+        FirebaseHelper.getInstance().getAllMeasurements()
+                .addValueEventListener(measurementsListener);
     }
 
     private void showDatePicker() {
@@ -129,9 +172,11 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
         String query = rawQuery == null ? "" : rawQuery.trim().toLowerCase(Locale.ROOT);
         searchResults.clear();
 
-        for (HazeHistoryAdapter.HazeItem item : allRecords) {
-            String fullLocation = (item.locationName + ", " + item.state).toLowerCase(Locale.ROOT);
-            String date = item.date.toLowerCase(Locale.ROOT);
+        for (HazeMeasurement item : allRecords) {
+            String loc = item.getLocationName() != null ? item.getLocationName() : "";
+            String st = item.getState() != null ? item.getState() : "";
+            String fullLocation = (loc + ", " + st).toLowerCase(Locale.ROOT);
+            String date = item.getDate() != null ? item.getDate().toLowerCase(Locale.ROOT) : "";
 
             if (query.isEmpty() || fullLocation.contains(query) || date.contains(query)) {
                 searchResults.add(item);
@@ -302,6 +347,15 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
         super.onPause();
         if (locationManager != null && locationListener != null) {
             locationManager.removeUpdates(locationListener);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (measurementsListener != null) {
+            FirebaseHelper.getInstance().getAllMeasurements()
+                    .removeEventListener(measurementsListener);
         }
     }
 }

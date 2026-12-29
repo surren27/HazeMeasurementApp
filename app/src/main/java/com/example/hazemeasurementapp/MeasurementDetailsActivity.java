@@ -12,38 +12,29 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.annotation.NonNull;
 
+import com.example.hazemeasurementapp.database.FirebaseAuthHelper;
+import com.example.hazemeasurementapp.database.FirebaseHelper;
+import com.example.hazemeasurementapp.models.HazeMeasurement;
+import com.example.hazemeasurementapp.utils.ApiClassifier;
+import com.example.hazemeasurementapp.utils.ValidationHelper;
 import com.google.android.material.card.MaterialCardView;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.ValueEventListener;
+
 public class MeasurementDetailsActivity extends AppCompatActivity {
 
     public static final String EXTRA_RECORD_ID = "recordID";
-    public static final String EXTRA_LOCATION = "locationName";
-    public static final String EXTRA_STATE = "state";
-    public static final String EXTRA_DATE = "date";
-    public static final String EXTRA_TIME = "time";
-    public static final String EXTRA_API = "apiReading";
-    public static final String EXTRA_STATUS = "hazeStatus";
-    public static final String EXTRA_DAYS_AGO = "daysAgo";
-
-    public static final String EXTRA_ACTION = "resultAction";
-    public static final String ACTION_UPDATED = "UPDATED";
-    public static final String ACTION_DELETED = "DELETED";
-
     private View btnDetailsBack, btnShareRecord, btnEditRecord, btnDeleteRecord;
     private MaterialCardView cardDetailStatus;
     private TextView tvDetailApi, tvDetailStatus;
     private TextView tvDetailRecordId, tvDetailLocation, tvDetailDate, tvDetailTime;
     private TextView tvHealthAdvisory;
 
-
     private String recordId;
-    private String locationName;
-    private String state;
-    private String date;
-    private String time;
-    private int apiReading;
-    private String hazeStatus;
-    private int daysAgo;
+    private HazeMeasurement currentRecord;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,79 +55,115 @@ public class MeasurementDetailsActivity extends AppCompatActivity {
         btnEditRecord = findViewById(R.id.btnEditRecord);
         btnDeleteRecord = findViewById(R.id.btnDeleteRecord);
 
-        Intent intent = getIntent();
-        recordId = getSafeExtra(intent, EXTRA_RECORD_ID, "H001");
-        locationName = getSafeExtra(intent, EXTRA_LOCATION, "Unknown");
-        state = getSafeExtra(intent, EXTRA_STATE, "");
-        date = getSafeExtra(intent, EXTRA_DATE, "-");
-        time = getSafeExtra(intent, EXTRA_TIME, "-");
-        apiReading = intent.getIntExtra(EXTRA_API, 0);
-        daysAgo = intent.getIntExtra(EXTRA_DAYS_AGO, 1);
-        hazeStatus = getSafeExtra(intent, EXTRA_STATUS, classifyApiStatus(apiReading));
-
-        displayRecordDetails();
+        recordId = getIntent().getStringExtra(EXTRA_RECORD_ID);
 
         btnDetailsBack.setOnClickListener(v -> finish());
         btnShareRecord.setOnClickListener(v -> shareRecord());
         btnEditRecord.setOnClickListener(v -> showEditDialog());
         btnDeleteRecord.setOnClickListener(v -> showDeleteConfirmation());
+
+        signInAndLoadRecord();
     }
 
-    private String getSafeExtra(Intent intent, String key, String fallback) {
-        String value = intent.getStringExtra(key);
-        return (value == null || value.trim().isEmpty()) ? fallback : value;
+    private void signInAndLoadRecord() {
+        if (recordId == null || recordId.trim().isEmpty()) {
+            Toast.makeText(this, "Record ID not found", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        FirebaseAuthHelper.ensureSignedIn(new FirebaseAuthHelper.AuthCallback() {
+            @Override
+            public void onSuccess() {
+                loadMeasurementFromFirebase();
+            }
+
+            @Override
+            public void onFailure(Exception exception) {
+                Toast.makeText(MeasurementDetailsActivity.this,
+                        "Firebase sign-in failed: " + exception.getMessage(),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void loadMeasurementFromFirebase() {
+        FirebaseHelper.getInstance().getMeasurement(recordId)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        currentRecord = snapshot.getValue(HazeMeasurement.class);
+                        if (currentRecord == null) {
+                            Toast.makeText(MeasurementDetailsActivity.this,
+                                    "Record no longer exists",
+                                    Toast.LENGTH_SHORT).show();
+                            finish();
+                            return;
+                        }
+                        if (currentRecord.getRecordID() == null || currentRecord.getRecordID().isEmpty()) {
+                            currentRecord.setRecordID(recordId);
+                        }
+                        displayRecordDetails();
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(MeasurementDetailsActivity.this,
+                                "Failed to load record: " + error.getMessage(),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     private void displayRecordDetails() {
-        tvDetailApi.setText(String.valueOf(apiReading));
-        tvDetailStatus.setText(hazeStatus);
+        if (currentRecord == null) return;
+
+        int api = currentRecord.getApiReading() != null ? currentRecord.getApiReading() : 0;
+        String status = currentRecord.getHazeStatus() != null
+                ? currentRecord.getHazeStatus()
+                : ApiClassifier.getHazeStatus(api);
+        String recommendation = currentRecord.getRecommendation() != null
+                ? currentRecord.getRecommendation()
+                : ApiClassifier.getRecommendation(api);
+
+        tvDetailApi.setText(String.valueOf(api));
+        tvDetailStatus.setText(status);
 
         cardDetailStatus.setCardBackgroundColor(
-                HazeHistoryAdapter.getStatusColor(this, apiReading)
+                ContextCompat.getColor(this, ApiClassifier.getStatusColor(api))
         );
-        int badgeTextColor = (apiReading > 50 && apiReading <= 100)
+        int badgeTextColor = (api > 50 && api <= 100)
                 ? R.color.dark_text
                 : R.color.surface_white;
         tvDetailStatus.setTextColor(ContextCompat.getColor(this, badgeTextColor));
 
         tvDetailRecordId.setText(recordId);
-        String fullLocation = state.isEmpty() ? locationName : (locationName + ", " + state);
+        String location = currentRecord.getLocationName() != null ? currentRecord.getLocationName() : "Unknown";
+        String state = currentRecord.getState() != null ? currentRecord.getState() : "";
+        String fullLocation = state.isEmpty() ? location : (location + ", " + state);
+
         tvDetailLocation.setText(fullLocation);
-        tvDetailDate.setText(date);
-        tvDetailTime.setText(time);
-        tvHealthAdvisory.setText(getHealthAdvisory(apiReading));
-    }
-
-    private String classifyApiStatus(int api) {
-        if (api <= 50) return "Good";
-        if (api <= 100) return "Moderate";
-        if (api <= 200) return "Unhealthy";
-        if (api <= 300) return "Very Unhealthy";
-        return "Hazardous";
-    }
-
-    private String getHealthAdvisory(int api) {
-        if (api <= 50) {
-            return "Air quality is in good condition. It is completely safe for outdoor activities.";
-        } else if (api <= 100) {
-            return "Air quality is acceptable. Sensitive individuals should limit prolonged outdoor activity.";
-        } else if (api <= 200) {
-            return "Air quality is unhealthy. Reduce prolonged or heavy outdoor exertion and wear a mask if needed.";
-        } else if (api <= 300) {
-            return "Air quality is very unhealthy. Avoid outdoor activities, stay indoors, and wear an N95 mask if going outside.";
-        } else {
-            return "Hazardous air quality. Remain indoors with windows closed and follow official emergency advisories.";
-        }
+        tvDetailDate.setText(currentRecord.getDate() != null ? currentRecord.getDate() : "-");
+        tvDetailTime.setText(currentRecord.getTime() != null ? currentRecord.getTime() : "-");
+        tvHealthAdvisory.setText(recommendation);
     }
 
     private void shareRecord() {
-        String fullLocation = state.isEmpty() ? locationName : (locationName + ", " + state);
+        if (currentRecord == null) return;
+
+        int api = currentRecord.getApiReading() != null ? currentRecord.getApiReading() : 0;
+        String status = ApiClassifier.getHazeStatus(api);
+        String recommendation = ApiClassifier.getRecommendation(api);
+        String location = currentRecord.getLocationName() != null ? currentRecord.getLocationName() : "Unknown";
+        String state = currentRecord.getState() != null ? currentRecord.getState() : "";
+        String fullLocation = state.isEmpty() ? location : (location + ", " + state);
+
         String shareText = "Haze Measurement Report\n"
                 + "Record ID: " + recordId + "\n"
                 + "Location: " + fullLocation + "\n"
-                + "Date & Time: " + date + " (" + time + ")\n"
-                + "API Reading: " + apiReading + " (" + hazeStatus + ")\n"
-                + "Advisory: " + getHealthAdvisory(apiReading);
+                + "Date & Time: " + currentRecord.getDate() + " (" + currentRecord.getTime() + ")\n"
+                + "API Reading: " + api + " (" + status + ")\n"
+                + "Advisory: " + recommendation;
 
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
         shareIntent.setType("text/plain");
@@ -146,18 +173,24 @@ public class MeasurementDetailsActivity extends AppCompatActivity {
     }
 
     private void showEditDialog() {
-        // Note: If the team routes editing to Member 1's EditHazeReadingActivity later,
-        // replace this dialog with an explicit Intent carrying EXTRA_RECORD_ID.
+        if (currentRecord == null) return;
+
         LinearLayout container = new LinearLayout(this);
         container.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (16 * getResources().getDisplayMetrics().density);
         container.setPadding(pad, pad / 2, pad, 0);
 
-        EditText etLocation = createDialogInput("Location (e.g. Kuantan)", locationName, InputType.TYPE_CLASS_TEXT);
-        EditText etState = createDialogInput("State (e.g. Pahang)", state, InputType.TYPE_CLASS_TEXT);
-        EditText etApi = createDialogInput("API Reading (e.g. 75)", String.valueOf(apiReading), InputType.TYPE_CLASS_NUMBER);
-        EditText etDate = createDialogInput("Date (dd/MM/yyyy)", date, InputType.TYPE_CLASS_TEXT);
-        EditText etTime = createDialogInput("Time (e.g. 11:00 AM)", time, InputType.TYPE_CLASS_TEXT);
+        String curLocation = currentRecord.getLocationName() != null ? currentRecord.getLocationName() : "";
+        String curState = currentRecord.getState() != null ? currentRecord.getState() : "";
+        String curApi = currentRecord.getApiReading() != null ? String.valueOf(currentRecord.getApiReading()) : "";
+        String curDate = currentRecord.getDate() != null ? currentRecord.getDate() : "";
+        String curTime = currentRecord.getTime() != null ? currentRecord.getTime() : "";
+
+        EditText etLocation = createDialogInput("Location (e.g. Kuantan)", curLocation, InputType.TYPE_CLASS_TEXT);
+        EditText etState = createDialogInput("State (e.g. Pahang)", curState, InputType.TYPE_CLASS_TEXT);
+        EditText etApi = createDialogInput("API Reading (e.g. 75)", curApi, InputType.TYPE_CLASS_NUMBER);
+        EditText etDate = createDialogInput("Date (dd/MM/yyyy)", curDate, InputType.TYPE_CLASS_TEXT);
+        EditText etTime = createDialogInput("Time (e.g. 11:00 AM)", curTime, InputType.TYPE_CLASS_TEXT);
 
         container.addView(etLocation);
         container.addView(etState);
@@ -179,36 +212,31 @@ public class MeasurementDetailsActivity extends AppCompatActivity {
             String newDate = etDate.getText().toString().trim();
             String newTime = etTime.getText().toString().trim();
 
-            if (newLocation.isEmpty() || newState.isEmpty() || apiText.isEmpty()
-                    || newDate.isEmpty() || newTime.isEmpty()) {
-                Toast.makeText(this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
+            String error = ValidationHelper.validateMeasurement(
+                    newLocation, newState, newDate, newTime, apiText);
+            if (!error.isEmpty()) {
+                Toast.makeText(this, error, Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            int newApi;
-            try {
-                newApi = Integer.parseInt(apiText);
-                if (newApi < 0) {
-                    Toast.makeText(this, "API must be 0 or higher", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-            } catch (NumberFormatException e) {
-                Toast.makeText(this, "Enter a valid number for API", Toast.LENGTH_SHORT).show();
-                return;
-            }
+            int newApi = Integer.parseInt(apiText);
+            currentRecord.setLocationName(newLocation);
+            currentRecord.setState(newState);
+            currentRecord.setApiReading(newApi);
+            currentRecord.setDate(newDate);
+            currentRecord.setTime(newTime);
+            currentRecord.setHazeStatus(ApiClassifier.getHazeStatus(newApi));
+            currentRecord.setRecommendation(ApiClassifier.getRecommendation(newApi));
 
-            locationName = newLocation;
-            state = newState;
-            apiReading = newApi;
-            date = newDate;
-            time = newTime;
-            hazeStatus = classifyApiStatus(apiReading);
-
-            // TODO: Update record in Firebase Realtime Database once database helper is added
-            displayRecordDetails();
-            setResult(RESULT_OK, buildResultIntent(ACTION_UPDATED));
-            Toast.makeText(this, "Record updated", Toast.LENGTH_SHORT).show();
-            dialog.dismiss();
+            FirebaseHelper.getInstance().updateMeasurement(recordId, currentRecord)
+                    .addOnSuccessListener(unused -> {
+                        displayRecordDetails();
+                        Toast.makeText(this, "Record updated", Toast.LENGTH_SHORT).show();
+                        dialog.dismiss();
+                    })
+                    .addOnFailureListener(e ->
+                            Toast.makeText(this, "Update failed: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                    );
         }));
 
         dialog.show();
@@ -227,27 +255,17 @@ public class MeasurementDetailsActivity extends AppCompatActivity {
                 .setTitle("Delete Record")
                 .setMessage("Are you sure you want to delete record " + recordId + "?")
                 .setPositiveButton("Delete", (dialog, which) -> {
-                    // TODO: Delete record from Firebase Realtime Database once database helper is added
-                    setResult(RESULT_OK, buildResultIntent(ACTION_DELETED));
-                    Toast.makeText(this, "Record deleted", Toast.LENGTH_SHORT).show();
-                    finish();
+                    FirebaseHelper.getInstance().deleteMeasurement(recordId)
+                            .addOnSuccessListener(unused -> {
+                                Toast.makeText(this, "Record deleted", Toast.LENGTH_SHORT).show();
+                                finish();
+                            })
+                            .addOnFailureListener(e ->
+                                    Toast.makeText(this, "Delete failed: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                            );
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
-    }
-
-    private Intent buildResultIntent(String action) {
-        Intent result = new Intent();
-        result.putExtra(EXTRA_ACTION, action);
-        result.putExtra(EXTRA_RECORD_ID, recordId);
-        result.putExtra(EXTRA_LOCATION, locationName);
-        result.putExtra(EXTRA_STATE, state);
-        result.putExtra(EXTRA_DATE, date);
-        result.putExtra(EXTRA_TIME, time);
-        result.putExtra(EXTRA_API, apiReading);
-        result.putExtra(EXTRA_STATUS, hazeStatus);
-        result.putExtra(EXTRA_DAYS_AGO, daysAgo);
-        return result;
     }
 
 

@@ -9,40 +9,21 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+import com.example.hazemeasurementapp.models.HazeMeasurement;
+import com.example.hazemeasurementapp.utils.ApiClassifier;
 
 import java.util.List;
 public class HazeHistoryAdapter extends RecyclerView.Adapter<HazeHistoryAdapter.ViewHolder> {
-    public static class HazeItem {
-        public String recordID;
-        public String locationName;
-        public String state;
-        public String date;
-        public String time;
-        public int apiReading;
-        public String hazeStatus;
-        public int daysAgo; // Used for 1 Day / 7 Days / 1 Month demo filtering
 
-        public HazeItem(String recordID, String locationName, String state,
-                        String date, String time, int apiReading, String hazeStatus, int daysAgo) {
-            this.recordID = recordID;
-            this.locationName = locationName;
-            this.state = state;
-            this.date = date;
-            this.time = time;
-            this.apiReading = apiReading;
-            this.hazeStatus = hazeStatus;
-            this.daysAgo = daysAgo;
-        }
-    }
 
     public interface OnItemClickListener {
-        void onItemClick(HazeItem item);
+        void onItemClick(HazeMeasurement item);
     }
 
-    private final List<HazeItem> recordList;
+    private final List<HazeMeasurement> recordList;
     private final OnItemClickListener listener;
 
-    public HazeHistoryAdapter(List<HazeItem> recordList, OnItemClickListener listener) {
+    public HazeHistoryAdapter(List<HazeMeasurement> recordList, OnItemClickListener listener) {
         this.recordList = recordList;
         this.listener = listener;
     }
@@ -57,13 +38,19 @@ public class HazeHistoryAdapter extends RecyclerView.Adapter<HazeHistoryAdapter.
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        HazeItem item = recordList.get(position);
+        HazeMeasurement item = recordList.get(position);
+        int api = item.getApiReading() != null ? item.getApiReading() : 0;
+        String status = item.getHazeStatus() != null
+                ? item.getHazeStatus()
+                : ApiClassifier.getHazeStatus(api);
 
-        holder.tvItemLocation.setText(item.locationName + ", " + item.state);
-        holder.tvItemDateTime.setText(item.date + " (" + item.time + ")");
-        holder.tvItemApi.setText("API " + item.apiReading);
-        holder.tvItemStatus.setText(item.hazeStatus);
-        holder.tvItemStatus.setTextColor(getStatusColor(holder.itemView.getContext(), item.apiReading));
+        holder.tvItemLocation.setText(item.getLocationName() + ", " + item.getState());
+        holder.tvItemDateTime.setText(item.getDate() + " (" + item.getTime() + ")");
+        holder.tvItemApi.setText("API " + api);
+        holder.tvItemStatus.setText(status);
+        holder.tvItemStatus.setTextColor(
+                ContextCompat.getColor(holder.itemView.getContext(), ApiClassifier.getStatusColor(api))
+        );
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {

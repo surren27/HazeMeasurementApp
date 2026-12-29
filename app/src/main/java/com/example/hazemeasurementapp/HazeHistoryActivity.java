@@ -14,10 +14,22 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 
 import com.google.android.material.card.MaterialCardView;
+
+import androidx.annotation.NonNull;
+
+import com.example.hazemeasurementapp.database.FirebaseAuthHelper;
+import com.example.hazemeasurementapp.database.FirebaseHelper;
+import com.example.hazemeasurementapp.models.HazeMeasurement;
+import com.example.hazemeasurementapp.utils.ApiClassifier;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.ValueEventListener;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,8 +43,9 @@ public class HazeHistoryActivity extends AppCompatActivity implements SensorEven
     private RecyclerView rvHazeHistory;
 
     private HazeHistoryAdapter adapter;
-    private final List<HazeHistoryAdapter.HazeItem> allRecords = new ArrayList<>();
-    private final List<HazeHistoryAdapter.HazeItem> filteredRecords = new ArrayList<>();
+    private final List<HazeMeasurement> allRecords = new ArrayList<>();
+    private final List<HazeMeasurement> filteredRecords = new ArrayList<>();
+    private ValueEventListener measurementsListener;
 
     // Accelerometer variables for Shake-to-Refresh
     private SensorManager sensorManager;
@@ -43,37 +56,6 @@ public class HazeHistoryActivity extends AppCompatActivity implements SensorEven
 
     private int currentFilterDays = 1;
 
-    private final ActivityResultLauncher<Intent> detailsLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() != RESULT_OK || result.getData() == null) return;
-
-                Intent data = result.getData();
-                String action = data.getStringExtra(MeasurementDetailsActivity.EXTRA_ACTION);
-                String targetId = data.getStringExtra(MeasurementDetailsActivity.EXTRA_RECORD_ID);
-                if (targetId == null) return;
-
-                for (int i = 0; i < allRecords.size(); i++) {
-                    if (allRecords.get(i).recordID.equals(targetId)) {
-                        if (MeasurementDetailsActivity.ACTION_DELETED.equals(action)) {
-                            allRecords.remove(i);
-                        } else if (MeasurementDetailsActivity.ACTION_UPDATED.equals(action)) {
-                            allRecords.set(i, new HazeHistoryAdapter.HazeItem(
-                                    targetId,
-                                    data.getStringExtra(MeasurementDetailsActivity.EXTRA_LOCATION),
-                                    data.getStringExtra(MeasurementDetailsActivity.EXTRA_STATE),
-                                    data.getStringExtra(MeasurementDetailsActivity.EXTRA_DATE),
-                                    data.getStringExtra(MeasurementDetailsActivity.EXTRA_TIME),
-                                    data.getIntExtra(MeasurementDetailsActivity.EXTRA_API, 0),
-                                    data.getStringExtra(MeasurementDetailsActivity.EXTRA_STATUS),
-                                    data.getIntExtra(MeasurementDetailsActivity.EXTRA_DAYS_AGO, 1)
-                            ));
-                        }
-                        break;
-                    }
-                }
-                updateLatestRecordCard();
-                applyDateFilter(currentFilterDays);
-            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -101,21 +83,12 @@ public class HazeHistoryActivity extends AppCompatActivity implements SensorEven
         rvHazeHistory.setLayoutManager(new LinearLayoutManager(this));
         adapter = new HazeHistoryAdapter(filteredRecords, item -> {
             Intent intent = new Intent(HazeHistoryActivity.this, MeasurementDetailsActivity.class);
-            intent.putExtra(MeasurementDetailsActivity.EXTRA_RECORD_ID, item.recordID);
-            intent.putExtra(MeasurementDetailsActivity.EXTRA_LOCATION, item.locationName);
-            intent.putExtra(MeasurementDetailsActivity.EXTRA_STATE, item.state);
-            intent.putExtra(MeasurementDetailsActivity.EXTRA_DATE, item.date);
-            intent.putExtra(MeasurementDetailsActivity.EXTRA_TIME, item.time);
-            intent.putExtra(MeasurementDetailsActivity.EXTRA_API, item.apiReading);
-            intent.putExtra(MeasurementDetailsActivity.EXTRA_STATUS, item.hazeStatus);
-            intent.putExtra(MeasurementDetailsActivity.EXTRA_DAYS_AGO, item.daysAgo);
-            detailsLauncher.launch(intent);
+            intent.putExtra(MeasurementDetailsActivity.EXTRA_RECORD_ID, item.getRecordID());
+            startActivity(intent);
         });
-
         rvHazeHistory.setAdapter(adapter);
 
         btnBack.setOnClickListener(v -> finish());
-
         cardSearchBar.setOnClickListener(v ->
                 startActivity(new Intent(HazeHistoryActivity.this, SearchActivityInHazeHistory.class)));
         btnFilter1Day.setOnClickListener(v -> applyDateFilter(1));
@@ -130,45 +103,113 @@ public class HazeHistoryActivity extends AppCompatActivity implements SensorEven
             }
         }
 
-        loadSampleRecords();
+        signInAndLoadRecords();
+    }
+    private void signInAndLoadRecords() {
+        FirebaseAuthHelper.ensureSignedIn(new FirebaseAuthHelper.AuthCallback() {
+            @Override
+            public void onSuccess() {
+                loadRecordsFromFirebase();
+            }
+
+            @Override
+            public void onFailure(Exception exception) {
+                Toast.makeText(HazeHistoryActivity.this,
+                        "Firebase sign-in failed: " + exception.getMessage(),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
-    private void loadSampleRecords() {
-        allRecords.clear();
-        //Sample of Data for demo
-        allRecords.add(new HazeHistoryAdapter.HazeItem("H001", "Shah Alam", "Selangor", "26/12/2026", "11:00 AM", 40, "Good", 1));
-        allRecords.add(new HazeHistoryAdapter.HazeItem("H002", "Kuantan", "Pahang", "26/12/2026", "11:00 AM", 75, "Moderate", 1));
-        allRecords.add(new HazeHistoryAdapter.HazeItem("H003", "Miri", "Sarawak", "24/12/2026", "10:00 AM", 102, "Unhealthy", 3));
-        allRecords.add(new HazeHistoryAdapter.HazeItem("H004", "Kota Kinabalu", "Sabah", "21/12/2026", "11:00 AM", 220, "Very Unhealthy", 5));
-        allRecords.add(new HazeHistoryAdapter.HazeItem("H005", "Kuala Terengganu", "Terengganu", "12/12/2026", "11:00 AM", 310, "Hazardous", 14));
+    private void loadRecordsFromFirebase() {
+        if (measurementsListener != null) {
+            FirebaseHelper.getInstance().getAllMeasurements()
+                    .removeEventListener(measurementsListener);
+        }
 
-        updateLatestRecordCard();
-        applyDateFilter(currentFilterDays);
+        measurementsListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                allRecords.clear();
+                for (DataSnapshot child : snapshot.getChildren()) {
+                    HazeMeasurement item = child.getValue(HazeMeasurement.class);
+                    if (item != null) {
+                        if (item.getRecordID() == null || item.getRecordID().isEmpty()) {
+                            item.setRecordID(child.getKey());
+                        }
+                        allRecords.add(item);
+                    }
+                }
+                allRecords.sort((a, b) -> Long.compare(
+                        b.getCreatedAt() != null ? b.getCreatedAt() : 0L,
+                        a.getCreatedAt() != null ? a.getCreatedAt() : 0L
+                ));
+                updateLatestRecordCard();
+                applyDateFilter(currentFilterDays);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Toast.makeText(HazeHistoryActivity.this,
+                        "Failed to load history: " + error.getMessage(),
+                        Toast.LENGTH_SHORT).show();
+            }
+        };
+
+        FirebaseHelper.getInstance().getAllMeasurements()
+                .addValueEventListener(measurementsListener);
     }
 
     private void updateLatestRecordCard() {
-        if (allRecords.isEmpty()) return;
+        if (allRecords.isEmpty()) {
+            tvLatestApi.setText("-");
+            tvLatestStatus.setText("No Data");
+            cardLatestStatus.setCardBackgroundColor(ContextCompat.getColor(this, R.color.api_invalid));
+            tvLatestStatus.setTextColor(ContextCompat.getColor(this, R.color.surface_white));
+            tvLatestLocation.setText("No records yet");
+            tvLatestDateTime.setText("-");
+            return;
+        }
 
-        HazeHistoryAdapter.HazeItem latest = allRecords.get(0);
-        tvLatestApi.setText(String.valueOf(latest.apiReading));
-        tvLatestStatus.setText(latest.hazeStatus);
+        HazeMeasurement latest = allRecords.get(0);
+        int api = latest.getApiReading() != null ? latest.getApiReading() : 0;
+        String status = latest.getHazeStatus() != null
+                ? latest.getHazeStatus()
+                : ApiClassifier.getHazeStatus(api);
+
+        tvLatestApi.setText(String.valueOf(api));
+        tvLatestStatus.setText(status);
         cardLatestStatus.setCardBackgroundColor(
-                HazeHistoryAdapter.getStatusColor(this, latest.apiReading)
+                ContextCompat.getColor(this, ApiClassifier.getStatusColor(api))
         );
-        int badgeTextColor = (latest.apiReading > 50 && latest.apiReading <= 100)
+        int badgeTextColor = (api > 50 && api <= 100)
                 ? R.color.dark_text
                 : R.color.surface_white;
         tvLatestStatus.setTextColor(ContextCompat.getColor(this, badgeTextColor));
-        tvLatestLocation.setText(latest.locationName + ", " + latest.state);
-        tvLatestDateTime.setText(latest.date + " (" + latest.time + ")");
+        tvLatestLocation.setText(latest.getLocationName() + ", " + latest.getState());
+        tvLatestDateTime.setText(latest.getDate() + " (" + latest.getTime() + ")");
+    }
+
+    private long getDaysAgo(HazeMeasurement item) {
+        if (item.getDate() == null) return 0;
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+            Date recordDate = sdf.parse(item.getDate());
+            if (recordDate != null) {
+                long diffMs = System.currentTimeMillis() - recordDate.getTime();
+                return Math.max(0, diffMs / (1000L * 60 * 60 * 24));
+            }
+        } catch (Exception ignored) {
+        }
+        return 0;
     }
 
     private void applyDateFilter(int maxDays) {
         currentFilterDays = maxDays;
         filteredRecords.clear();
 
-        for (HazeHistoryAdapter.HazeItem item : allRecords) {
-            if (item.daysAgo <= maxDays) {
+        for (HazeMeasurement item : allRecords) {
+            if (getDaysAgo(item) <= maxDays) {
                 filteredRecords.add(item);
             }
         }
@@ -193,7 +234,6 @@ public class HazeHistoryActivity extends AppCompatActivity implements SensorEven
         }
     }
 
-
     @Override
     protected void onResume() {
         super.onResume();
@@ -211,6 +251,15 @@ public class HazeHistoryActivity extends AppCompatActivity implements SensorEven
     }
 
     @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (measurementsListener != null) {
+            FirebaseHelper.getInstance().getAllMeasurements()
+                    .removeEventListener(measurementsListener);
+        }
+    }
+
+    @Override
     public void onSensorChanged(SensorEvent event) {
         if (event.sensor.getType() != Sensor.TYPE_ACCELEROMETER) return;
 
@@ -222,7 +271,12 @@ public class HazeHistoryActivity extends AppCompatActivity implements SensorEven
         long now = System.currentTimeMillis();
         if (gForce > shakeThreshold && (now - lastShakeTime) > shakeDelay) {
             lastShakeTime = now;
-            loadSampleRecords();
+            FirebaseHelper.getInstance().addSensorEvent(
+                    "Accelerometer",
+                    "Shake-to-refresh triggered in Haze History",
+                    (double) gForce
+            );
+            loadRecordsFromFirebase();
             Toast.makeText(this, "Haze history refreshed!", Toast.LENGTH_SHORT).show();
         }
     }
