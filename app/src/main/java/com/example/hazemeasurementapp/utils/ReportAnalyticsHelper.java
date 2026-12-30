@@ -232,7 +232,7 @@ public final class ReportAnalyticsHelper {
      */
     public static String getAmbientLightContextLabel(float lux) {
         if (lux < 50f) {
-            return "Dim / Nighttime";
+            return "Dim / Night Time";
         } else if (lux <= 500f) {
             return "Indoor / Low Daylight";
         } else if (lux <= 5000f) {

@@ -422,15 +422,6 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="Scientific Note: Light (lx) and atmospheric pressure (hPa) provide supplementary environmental context only and never measure API, PM2.5, or PM10 directly."
-                    android:textColor="@color/light_text"
-                    android:textSize="11sp"
-                    android:textStyle="italic" />
-
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSaveEnvSnapshot"
                     android:layout_width="wrap_content"
