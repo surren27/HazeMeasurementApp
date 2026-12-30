@@ -1,234 +1,392 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/mainScrollView"
+    android:id="@+id/mainRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/soft_white"
-    android:fillViewport="true">
+    android:orientation="vertical">
 
-    <LinearLayout
+    <ScrollView
+        android:id="@+id/mainScrollView"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
-
-        <!-- Header -->
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="22dp">
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="22dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="24dp">
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="CLEAN AIR  •  HAZE MONITORING"
-                    android:textColor="@color/forest_teal"
-                    android:textSize="11sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Air Quality Dashboard"
-                    android:textColor="@color/deep_teal"
-                    android:textSize="25sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Stay informed. Breathe better."
-                    android:textColor="@color/dark_text"
-                    android:textSize="13sp"/>
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <!-- Current Location -->
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="18dp"
-            app:cardBackgroundColor="@color/surface_white"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="1dp"
-            app:strokeColor="@color/mint_teal"
-            app:strokeWidth="1dp">
-
+            <!-- Header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:layout_marginBottom="20dp"
                 android:gravity="center_vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:gravity="center"
-                    android:text="⌖"
-                    android:textColor="@color/forest_teal"
-                    android:textSize="28sp"/>
+                android:orientation="horizontal">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:layout_marginStart="10dp">
+                    android:orientation="vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="YOUR LOCATION"
+                        android:letterSpacing="0.08"
+                        android:text="CLEAN AIR  ·  HAZE MONITORING"
                         android:textColor="@color/forest_teal"
                         android:textSize="10sp"
-                        android:textStyle="bold"/>
+                        android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/tvLocation"
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Location not detected"
-                        android:textColor="@color/dark_text"
-                        android:textSize="15sp"
-                        android:textStyle="bold"/>
+                        android:layout_marginTop="7dp"
+                        android:text="Air Pollution Index"
+                        android:textColor="@color/deep_teal"
+                        android:textSize="25sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="Stay informed. Breathe better."
+                        android:textColor="@color/light_text"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnRefreshDashboard"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Refresh dashboard"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_nav_refresh"
+                    android:tint="@color/forest_teal" />
+            </LinearLayout>
+
+            <!-- Selected location -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/surface_white"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/mint_teal"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="25dp"
+                        android:layout_height="25dp"
+                        android:contentDescription="Location"
+                        android:src="@drawable/location_on_icon"
+                        app:tint="@color/forest_teal" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="11dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.06"
+                            android:text="SELECTED LOCATION"
+                            android:textColor="@color/forest_teal"
+                            android:textSize="9sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvLocation"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Detecting location..."
+                            android:textColor="@color/dark_text"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvGpsStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="GPS searching"
+                            android:textColor="@color/light_text"
+                            android:textSize="11sp" />
+                    </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnChooseLocation"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="wrap_content"
-                        android:layout_height="36dp"
-                        android:layout_marginTop="5dp"
-                        android:text="Change location"
+                        android:layout_height="38dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:text="Change"
+                        android:textColor="@color/forest_teal"
                         android:textSize="11sp"
-                        android:textColor="@color/forest_teal"
-                        android:backgroundTint="@color/soft_white"
-                        app:cornerRadius="8dp"
+                        app:cornerRadius="9dp"
                         app:strokeColor="@color/mint_teal"
-                        app:strokeWidth="1dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"/>
-
+                        app:strokeWidth="1dp" />
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                <TextView
-                    android:layout_width="wrap_content"
+            <!-- Main API card. The mist layer is decorative and does not represent sensor data. -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                app:cardBackgroundColor="@color/deep_teal"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="3dp">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="GPS"
-                    android:textColor="@color/forest_teal"
-                    android:textSize="11sp"
-                    android:textStyle="bold"/>
+                    android:minHeight="218dp">
 
-            </LinearLayout>
+                    <com.example.hazemeasurementapp.views.HazeMistView
+                        android:id="@+id/viewHazeMist"
+                        android:layout_width="match_parent"
+                        android:layout_height="218dp"
+                        android:layout_gravity="bottom"
+                        android:clickable="false"
+                        android:importantForAccessibility="no" />
 
-        </com.google.android.material.card.MaterialCardView>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="21dp">
 
-        <!-- Main API Card -->
+                        <TextView
+                            android:id="@+id/tvApiCardLocation"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.05"
+                            android:text="LATEST AIR POLLUTION INDEX READING"
+                            android:textColor="#BCE9DF"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardApiOverview"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="18dp"
-            app:cardBackgroundColor="@color/deep_teal"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="3dp">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvApiValue"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="sans"
+                                android:text="--"
+                                android:textColor="@color/surface_white"
+                                android:textSize="62sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvApiStatus"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_api_status"
+                                android:paddingStart="14dp"
+                                android:paddingTop="6dp"
+                                android:paddingEnd="14dp"
+                                android:paddingBottom="6dp"
+                                android:text="Loading"
+                                android:textColor="@color/surface_white"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="-2dp"
+                            android:text="Malaysian Air Pollution Index (API)"
+                            android:textColor="#D6ECE7"
+                            android:textSize="11sp" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="16dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="#557C75" />
+
+                        <TextView
+                            android:id="@+id/tvLastUpdated"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Waiting for available API data"
+                            android:textColor="#D6ECE7"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </FrameLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Environmental information -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:text="Environmental Information"
+                android:textColor="@color/deep_teal"
+                android:textSize="17sp"
+                android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="22dp">
+                android:layout_marginBottom="19dp"
+                android:orientation="horizontal">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="LATEST AIR QUALITY INDEX"
-                    android:textColor="@color/soft_white"
-                    android:textSize="11sp"
-                    android:textStyle="bold"/>
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    app:cardBackgroundColor="@color/surface_white"
+                    app:cardCornerRadius="15dp"
+                    app:cardElevation="1dp">
 
-                <TextView
-                    android:id="@+id/tvApiValue"
-                    android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="Atmospheric pressure"
+                            android:src="@drawable/pressure_sensor_icon"
+                            app:tint="@color/forest_teal" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="9dp"
+                            android:text="ATMOSPHERIC PRESSURE"
+                            android:textColor="@color/forest_teal"
+                            android:textSize="9sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvPressureValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:text="--"
+                            android:textColor="@color/deep_teal"
+                            android:textSize="25sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="hPa  ·  Barometer"
+                            android:textColor="@color/light_text"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="--"
-                    android:textColor="@color/soft_white"
-                    android:textSize="56sp"
-                    android:textStyle="bold"/>
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    app:cardBackgroundColor="@color/surface_white"
+                    app:cardCornerRadius="15dp"
+                    app:cardElevation="1dp">
 
-                <TextView
-                    android:id="@+id/tvApiStatus"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Waiting for measurement"
-                    android:textColor="@color/soft_white"
-                    android:textSize="18sp"
-                    android:textStyle="bold"/>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="18dp"
-                    android:layout_marginBottom="12dp"
-                    android:background="#557C75"/>
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="GPS location sensor"
+                            android:src="@drawable/location_on_icon"
+                            app:tint="@color/forest_teal" />
 
-                <TextView
-                    android:id="@+id/tvLastUpdated"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Waiting for available API data"
-                    android:textColor="@color/soft_white"
-                    android:textSize="12sp"/>
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="9dp"
+                            android:text="LOCATION SENSOR"
+                            android:textColor="@color/forest_teal"
+                            android:textSize="9sp"
+                            android:textStyle="bold" />
 
+                        <TextView
+                            android:id="@+id/tvGpsStatusCard"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:text="Searching"
+                            android:textColor="@color/deep_teal"
+                            android:textSize="19sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="GPS positioning"
+                            android:textColor="@color/light_text"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Environmental Information -->
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:text="Environmental Information"
-            android:textColor="@color/deep_teal"
-            android:textSize="18sp"
-            android:textStyle="bold"/>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="22dp">
-
-            <!-- Atmospheric Pressure -->
+            <!-- Location-specific summary -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:text="API Summary"
+                android:textColor="@color/deep_teal"
+                android:textSize="17sp"
+                android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="7dp"
                 app:cardBackgroundColor="@color/surface_white"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="2dp">
+                app:cardCornerRadius="15dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/card_divider"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -237,214 +395,27 @@
                     android:padding="16dp">
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:id="@+id/tvApiSummary"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="ATMOSPHERIC PRESSURE"
-                        android:textColor="@color/forest_teal"
-                        android:textSize="10sp"
-                        android:textStyle="bold"/>
-
-                    <TextView
-                        android:id="@+id/tvPressureValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="--"
-                        android:textColor="@color/deep_teal"
-                        android:textSize="26sp"
-                        android:textStyle="bold"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="hPa"
+                        android:lineSpacingExtra="3dp"
+                        android:text="API information for the selected location will appear here."
                         android:textColor="@color/dark_text"
-                        android:textSize="12sp"/>
-
+                        android:textSize="13sp" />
                 </LinearLayout>
-
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Sensor Information -->
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="0dp"
+            <TextView
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="7dp"
-                app:cardBackgroundColor="@color/surface_white"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="2dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="LOCATION SENSOR"
-                        android:textColor="@color/forest_teal"
-                        android:textSize="10sp"
-                        android:textStyle="bold"/>
-
-                    <TextView
-                        android:id="@+id/tvGpsStatus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="Inactive"
-                        android:textColor="@color/deep_teal"
-                        android:textSize="20sp"
-                        android:textStyle="bold"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="GPS positioning"
-                        android:textColor="@color/dark_text"
-                        android:textSize="12sp"/>
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="Haze Measurement Application  ·  BCI3363"
+                android:textColor="@color/light_text"
+                android:textSize="10sp" />
         </LinearLayout>
+    </ScrollView>
 
-        <!-- API Summary -->
+    <include layout="@layout/view_bottom_navigation" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="API Summary"
-            android:textColor="@color/deep_teal"
-            android:textSize="18sp"
-            android:textStyle="bold"/>
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardDashboard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="22dp"
-            android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="@color/surface_white"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="2dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:id="@+id/tvApiSummary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="API information will appear here when measurement data is available."
-                    android:textColor="@color/dark_text"
-                    android:textSize="13sp"/>
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Other Application Modules -->
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:text="Explore Features"
-            android:textColor="@color/deep_teal"
-            android:textSize="18sp"
-            android:textStyle="bold"/>
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardMeasurement"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="@color/surface_white"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="1dp"
-            app:strokeColor="@color/mint_teal"
-            app:strokeWidth="1dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="18dp"
-                android:text="Haze Measurement &amp; Location     ›"
-                android:textColor="@color/deep_teal"
-                android:textSize="15sp"
-                android:textStyle="bold"/>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardHistory"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="@color/surface_white"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="1dp"
-            app:strokeColor="@color/mint_teal"
-            app:strokeWidth="1dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="18dp"
-                android:text="Haze History     ›"
-                android:textColor="@color/deep_teal"
-                android:textSize="15sp"
-                android:textStyle="bold"/>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardReports"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
-            android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="@color/surface_white"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="1dp"
-            app:strokeColor="@color/mint_teal"
-            app:strokeWidth="1dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="18dp"
-                android:text="Reports &amp; Recommendations     ›"
-                android:textColor="@color/deep_teal"
-                android:textSize="15sp"
-                android:textStyle="bold"/>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:layout_marginBottom="12dp"
-            android:text="Haze Measurement Application • BCI3363"
-            android:textColor="@color/dark_text"
-            android:textSize="11sp"/>
-
-    </LinearLayout>
-
-</ScrollView>
+</LinearLayout>

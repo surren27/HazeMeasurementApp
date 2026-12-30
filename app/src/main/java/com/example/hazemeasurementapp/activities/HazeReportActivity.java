@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.hazemeasurementapp.R;
+import com.example.hazemeasurementapp.BottomNavigationHelper;
 import com.example.hazemeasurementapp.adapters.HazeReportAdapter;
 import com.example.hazemeasurementapp.database.FirebaseAuthHelper;
 import com.example.hazemeasurementapp.database.FirebaseHelper;
@@ -104,6 +105,8 @@ public class HazeReportActivity extends AppCompatActivity implements SensorEvent
         setupRecyclerView();
         initializeAmbientLightSensor();
         setupClickListeners();
+        BottomNavigationHelper.setup(this, BottomNavigationHelper.Screen.REPORTS,
+                this::authenticateAndLoadMeasurements);
         authenticateAndLoadMeasurements();
     }
 
@@ -175,7 +178,7 @@ public class HazeReportActivity extends AppCompatActivity implements SensorEvent
     }
 
     private void setupClickListeners() {
-        btnReportBack.setOnClickListener(v -> finish());
+        btnReportBack.setOnClickListener(v -> BottomNavigationHelper.openHome(this));
 
         // Log Ambient Light sensor context to Firebase SensorEvents
         btnLogLightContext.setOnClickListener(v -> logAmbientLightToFirebase());

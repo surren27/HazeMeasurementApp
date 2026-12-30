@@ -63,6 +63,7 @@ public class RecordHazeActivity extends AppCompatActivity
     private TextView tvCoordinatesDetail;
     private TextView tvAmbientLightLux;
     private TextView tvLightStatus;
+    private TextView tvApiSourceInfo;
 
     private RadioGroup rgLocationMode;
     private RadioButton rbGpsLocation;
@@ -79,6 +80,7 @@ public class RecordHazeActivity extends AppCompatActivity
     private Sensor lightSensor;
     private float currentLux = 0.0f;
     private boolean lightSensorAvailable = false;
+    private boolean hasLightReading = false;
 
     private LocationManager locationManager;
     private Double currentLat;
@@ -86,6 +88,12 @@ public class RecordHazeActivity extends AppCompatActivity
     private String selectedLocationName = "";
     private String selectedState = "";
     private boolean isManualLocation = false;
+    private boolean isLiveStationSelected = false;
+    private Integer selectedLiveApi = null;
+    private String apiDataSource = "Manual / sample entry";
+    private String sourceStationId = null;
+    private String sourceStationName = null;
+    private String sourceTimestamp = null;
 
     private FirebaseHelper firebaseHelper;
     private final ExecutorService geocoderExecutor = Executors.newSingleThreadExecutor();
@@ -99,9 +107,23 @@ public class RecordHazeActivity extends AppCompatActivity
                                     LocationPickerActivity.EXTRA_LOCATION_NAME);
                             String state = data.getStringExtra(
                                     LocationPickerActivity.EXTRA_STATE_NAME);
+                            boolean liveStation = data.getBooleanExtra(
+                                    LocationPickerActivity.EXTRA_IS_LIVE_STATION, false);
 
                             if (city != null && state != null) {
-                                applyManualLocation(city, state);
+                                Double latitude = data.hasExtra(LocationPickerActivity.EXTRA_LATITUDE)
+                                        ? data.getDoubleExtra(LocationPickerActivity.EXTRA_LATITUDE, 0.0) : null;
+                                Double longitude = data.hasExtra(LocationPickerActivity.EXTRA_LONGITUDE)
+                                        ? data.getDoubleExtra(LocationPickerActivity.EXTRA_LONGITUDE, 0.0) : null;
+                                int api = data.getIntExtra(LocationPickerActivity.EXTRA_API_READING, -1);
+                                String stationId = data.getStringExtra(
+                                        LocationPickerActivity.EXTRA_STATION_ID);
+                                String stationName = data.getStringExtra(
+                                        LocationPickerActivity.EXTRA_STATION_NAME);
+                                String timestamp = data.getStringExtra(
+                                        LocationPickerActivity.EXTRA_SOURCE_TIMESTAMP);
+                                applySelectedLocation(city, state, liveStation, latitude, longitude,
+                                        api, stationId, stationName, timestamp);
                             }
                         } else {
                             // Return to GPS mode if the manual picker was cancelled.
@@ -142,10 +164,20 @@ public class RecordHazeActivity extends AppCompatActivity
         initSensors();
         initLocationManager();
         setupListeners();
+        BottomNavigationHelper.setup(this, BottomNavigationHelper.Screen.ADD, this::refreshMeasurementPage);
 
         // The layout defaults to GPS mode. Start location acquisition explicitly.
         if (rbGpsLocation.isChecked()) {
             fetchGpsLocation();
+        }
+    }
+
+    private void refreshMeasurementPage() {
+        if (rbGpsLocation != null && rbGpsLocation.isChecked()) {
+            fetchGpsLocation();
+        } else {
+            Toast.makeText(this, "Manual location retained. Your form entries are unchanged.",
+                    Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -164,6 +196,7 @@ public class RecordHazeActivity extends AppCompatActivity
         tvCoordinatesDetail = findViewById(R.id.tvCoordinatesDetail);
         tvAmbientLightLux = findViewById(R.id.tvAmbientLightLux);
         tvLightStatus = findViewById(R.id.tvLightStatus);
+        tvApiSourceInfo = findViewById(R.id.tvApiSourceInfo);
 
         rgLocationMode = findViewById(R.id.rgLocationMode);
         rbGpsLocation = findViewById(R.id.rbGpsLocation);
@@ -235,6 +268,13 @@ public class RecordHazeActivity extends AppCompatActivity
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 updateApiClassificationBadge(s.toString());
+                if (selectedLiveApi != null
+                        && !String.valueOf(selectedLiveApi).equals(s.toString().trim())) {
+                    tvApiSourceInfo.setText("Source: DOE APIMS · The imported API value has been edited manually.");
+                } else if (selectedLiveApi != null && sourceStationId != null) {
+                    tvApiSourceInfo.setText("Source: DOE APIMS · Station " + sourceStationId
+                            + " · Reading time: " + formatSourceTimestamp(sourceTimestamp));
+                }
             }
 
             @Override
@@ -314,6 +354,18 @@ public class RecordHazeActivity extends AppCompatActivity
         }
 
         isManualLocation = false;
+        isLiveStationSelected = false;
+        if (sourceStationId != null) {
+            // Do not leave a different station's API value in the form after switching to device GPS.
+            etApiValue.setText("");
+        }
+        selectedLiveApi = null;
+        sourceStationId = null;
+        sourceStationName = null;
+        sourceTimestamp = null;
+        apiDataSource = "User-entered API reading";
+        tvApiSourceInfo.setText(
+                "Source: Enter an API value from a reliable source. GPS only identifies your location.");
         tvSelectedLocation.setText("GPS Location: Fetching...");
         tvCoordinatesDetail.setText("Waiting for location coordinates...");
 
@@ -429,21 +481,73 @@ public class RecordHazeActivity extends AppCompatActivity
         });
     }
 
-    private void applyManualLocation(String city, String state) {
+    private void applySelectedLocation(String city, String state, boolean liveStation,
+                                       Double latitude, Double longitude, int apiValue,
+                                       String stationId, String stationName, String timestamp) {
         if (locationManager != null) {
             locationManager.removeUpdates(this);
         }
 
         selectedLocationName = city;
         selectedState = state;
-        currentLat = null;
-        currentLng = null;
+        currentLat = latitude;
+        currentLng = longitude;
         isManualLocation = true;
+        isLiveStationSelected = liveStation;
 
-        tvSelectedLocation.setText(
-                "Manual Location: " + selectedLocationName + ", " + selectedState);
-        tvCoordinatesDetail.setText(
-                "Manual location • GPS coordinates not assigned");
+        if (liveStation) {
+            selectedLiveApi = apiValue >= 0 ? apiValue : null;
+            sourceStationId = stationId;
+            sourceStationName = stationName;
+            sourceTimestamp = timestamp;
+            apiDataSource = "DOE APIMS";
+
+            if (selectedLiveApi != null) {
+                etApiValue.setText(String.valueOf(selectedLiveApi));
+            }
+            tvSelectedLocation.setText("DOE APIMS Station: " + stationName
+                    + "\nArea: " + selectedLocationName + ", " + selectedState);
+            if (currentLat != null && currentLng != null) {
+                tvCoordinatesDetail.setText("Station coordinates: "
+                        + String.format(Locale.US, "%.5f", currentLat) + ", "
+                        + String.format(Locale.US, "%.5f", currentLng));
+            } else {
+                tvCoordinatesDetail.setText("DOE APIMS monitoring station");
+            }
+            tvApiSourceInfo.setText("Source: DOE APIMS · Station " + stationId
+                    + " · Reading time: " + formatSourceTimestamp(timestamp)
+                    + ". PM2.5 and PM10 are separate optional measurements.");
+        } else {
+            selectedLiveApi = null;
+            sourceStationId = null;
+            sourceStationName = null;
+            sourceTimestamp = null;
+            apiDataSource = "Manual / sample entry";
+            etApiValue.setText("");
+            tvSelectedLocation.setText(
+                    "Manual Location: " + selectedLocationName + ", " + selectedState);
+            tvCoordinatesDetail.setText(
+                    "Manual/sample location • GPS coordinates not assigned");
+            tvApiSourceInfo.setText(
+                    "Source: Manual / lecturer sample data. Enter the API reading yourself.");
+        }
+    }
+
+    private String formatSourceTimestamp(String rawTimestamp) {
+        if (rawTimestamp == null || rawTimestamp.trim().isEmpty()) {
+            return "not supplied";
+        }
+        try {
+            java.text.SimpleDateFormat input = new java.text.SimpleDateFormat(
+                    "yyyy-MM-dd'T'HH:mm:ss", Locale.US);
+            Date parsed = input.parse(rawTimestamp);
+            if (parsed != null) {
+                return new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
+                        .format(parsed) + " (Malaysia time)";
+            }
+        } catch (Exception ignored) {
+        }
+        return rawTimestamp.replace('T', ' ');
     }
 
     private void openLocationPicker() {
@@ -502,35 +606,35 @@ public class RecordHazeActivity extends AppCompatActivity
             return;
         }
 
-        if (!ValidationHelper.isValidDouble(pm25Text, 0, 1000)) {
-            etPm25.setError("Enter a valid PM2.5 reading (0–1000).");
+        if (!pm25Text.isEmpty() && !ValidationHelper.isValidDouble(pm25Text, 0, 1000)) {
+            etPm25.setError("Enter a valid PM2.5 reading (0–1000), or leave it blank.");
             etPm25.requestFocus();
             return;
         }
 
-        if (!ValidationHelper.isValidDouble(pm10Text, 0, 1000)) {
-            etPm10.setError("Enter a valid PM10 reading (0–1000).");
+        if (!pm10Text.isEmpty() && !ValidationHelper.isValidDouble(pm10Text, 0, 1000)) {
+            etPm10.setError("Enter a valid PM10 reading (0–1000), or leave it blank.");
             etPm10.requestFocus();
             return;
         }
 
-        if (!ValidationHelper.isValidDouble(temperatureText, -20, 60)) {
-            etTemperature.setError("Enter a valid temperature (-20–60 °C).");
+        if (!temperatureText.isEmpty() && !ValidationHelper.isValidDouble(temperatureText, -20, 60)) {
+            etTemperature.setError("Enter a valid temperature (-20–60 °C), or leave it blank.");
             etTemperature.requestFocus();
             return;
         }
 
-        if (!ValidationHelper.isValidDouble(humidityText, 0, 100)) {
-            etHumidity.setError("Enter valid humidity (0–100%).");
+        if (!humidityText.isEmpty() && !ValidationHelper.isValidDouble(humidityText, 0, 100)) {
+            etHumidity.setError("Enter valid humidity (0–100%), or leave it blank.");
             etHumidity.requestFocus();
             return;
         }
 
         int apiValue = Integer.parseInt(apiText);
-        double pm25 = Double.parseDouble(pm25Text);
-        double pm10 = Double.parseDouble(pm10Text);
-        double temperature = Double.parseDouble(temperatureText);
-        double humidity = Double.parseDouble(humidityText);
+        Double pm25 = pm25Text.isEmpty() ? null : Double.parseDouble(pm25Text);
+        Double pm10 = pm10Text.isEmpty() ? null : Double.parseDouble(pm10Text);
+        Double temperature = temperatureText.isEmpty() ? null : Double.parseDouble(temperatureText);
+        Double humidity = humidityText.isEmpty() ? null : Double.parseDouble(humidityText);
 
         String hazeStatus = ApiClassifier.getHazeStatus(apiValue);
         String recommendation = ApiClassifier.getRecommendation(apiValue);
@@ -556,7 +660,15 @@ public class RecordHazeActivity extends AppCompatActivity
         measurement.setHumidityPercent(humidity);
         measurement.setLatitude(currentLat);
         measurement.setLongitude(currentLng);
-        measurement.setAmbientLightLux(lightSensorAvailable ? (double) currentLux : null);
+        measurement.setAmbientLightLux(lightSensorAvailable && hasLightReading ? (double) currentLux : null);
+        String savedApiSource = apiDataSource;
+        if (selectedLiveApi != null && apiValue != selectedLiveApi) {
+            savedApiSource = "DOE APIMS (API value manually adjusted)";
+        }
+        measurement.setApiSource(savedApiSource);
+        measurement.setStationId(sourceStationId);
+        measurement.setStationName(sourceStationName);
+        measurement.setSourceTimestamp(sourceTimestamp);
 
         btnSaveRecord.setEnabled(false);
         btnSaveRecord.setText("Saving to Firebase...");
@@ -564,25 +676,33 @@ public class RecordHazeActivity extends AppCompatActivity
         firebaseHelper.addMeasurement(measurement)
                 .addOnSuccessListener(unused -> {
                     // Sensor logs are supplementary; a log failure does not undo the measurement.
-                    if (lightSensorAvailable) {
+                    if (lightSensorAvailable && hasLightReading) {
                         firebaseHelper.addSensorEvent(
                                 "LIGHT",
                                 "Ambient light recorded with haze measurement",
                                 currentLux);
                     }
 
-                    Object locationValue = isManualLocation
-                            ? selectedLocationName + ", " + selectedState
-                            : (currentLat != null && currentLng != null
-                            ? currentLat + ", " + currentLng
-                            : "GPS coordinates unavailable");
+                    if (isLiveStationSelected && sourceStationId != null) {
+                        firebaseHelper.addSensorEvent(
+                                "DOE_APIMS",
+                                "Live DOE APIMS monitoring station selected for haze measurement",
+                                sourceStationId + " | " + sourceStationName + " | API " + apiValue
+                                        + " | " + sourceTimestamp);
+                    } else {
+                        Object locationValue = isManualLocation
+                                ? selectedLocationName + ", " + selectedState
+                                : (currentLat != null && currentLng != null
+                                ? currentLat + ", " + currentLng
+                                : "GPS coordinates unavailable");
 
-                    firebaseHelper.addSensorEvent(
-                            "GPS",
-                            isManualLocation
-                                    ? "Manual location selected for haze measurement"
-                                    : "GPS location recorded with haze measurement",
-                            locationValue);
+                        firebaseHelper.addSensorEvent(
+                                "GPS",
+                                isManualLocation
+                                        ? "Manual/sample location selected for haze measurement"
+                                        : "GPS location recorded with haze measurement",
+                                locationValue);
+                    }
 
                     Toast.makeText(
                             RecordHazeActivity.this,
@@ -634,6 +754,7 @@ public class RecordHazeActivity extends AppCompatActivity
     public void onSensorChanged(SensorEvent event) {
         if (event.sensor.getType() == Sensor.TYPE_LIGHT && event.values.length > 0) {
             currentLux = event.values[0];
+            hasLightReading = true;
             tvAmbientLightLux.setText(
                     "Ambient Light: " + String.format(Locale.US, "%.1f", currentLux)
                             + " Lux");

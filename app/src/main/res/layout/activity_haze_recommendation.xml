@@ -1,493 +1,506 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/recommendationScrollView"
+    android:id="@+id/recommendationRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/soft_white"
-    android:fillViewport="true">
+    android:orientation="vertical">
 
-    <LinearLayout
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/recommendationScrollView"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:background="@color/soft_white">
 
-        <!-- Top Navigation Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:padding="16dp">
 
+            <!-- Top Navigation Header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/btnRecBack"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/surface_white"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/card_divider"
+                    app:strokeWidth="1dp">
+
+                    <ImageView
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="Back"
+                        android:src="@drawable/chevron_backward_icon"
+                        app:tint="@color/deep_teal" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Health Recommendations"
+                        android:textColor="@color/deep_teal"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Malaysian DOE Classification &amp; Action Plan"
+                        android:textColor="@color/forest_teal"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Active API Reading & Official DOE Status Hero Card -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnRecBack"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:clickable="true"
-                android:focusable="true"
+                android:id="@+id/cardRecHero"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/deep_teal"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="3dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:id="@+id/tvRecLocation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Loading measurement..."
+                        android:textColor="@color/mint_teal"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvRecDateTime"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="--"
+                        android:textColor="@color/soft_white"
+                        android:textSize="11sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvRecApiValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="--"
+                            android:textColor="@color/surface_white"
+                            android:textSize="48sp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="MALAYSIAN DOE STATUS"
+                                android:textColor="@color/soft_white"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:id="@+id/cardRecStatusBadge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="5dp"
+                                app:cardBackgroundColor="@color/api_good"
+                                app:cardCornerRadius="12dp"
+                                app:cardElevation="0dp">
+
+                                <TextView
+                                    android:id="@+id/tvRecStatusName"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:paddingHorizontal="14dp"
+                                    android:paddingVertical="5dp"
+                                    android:text="Waiting"
+                                    android:textColor="@color/surface_white"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
+                            </com.google.android.material.card.MaterialCardView>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="14dp"
+                        android:background="#40FFFFFF" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="OFFICIAL DOE SUGGESTED ACTION"
+                        android:textColor="@color/mint_teal"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvRecOfficialGuidance"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="--"
+                        android:textColor="@color/surface_white"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvRecClassifierDetail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="--"
+                        android:textColor="@color/soft_white"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Practical Action Checklist Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
                 app:cardBackgroundColor="@color/surface_white"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
                 app:strokeColor="@color/card_divider"
                 app:strokeWidth="1dp">
 
-                <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="Back"
-                    android:src="@drawable/chevron_backward_icon"
-                    app:tint="@color/deep_teal" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Health Recommendations"
-                    android:textColor="@color/deep_teal"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Malaysian DOE Classification &amp; Action Plan"
-                    android:textColor="@color/forest_teal"
-                    android:textSize="12sp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Active API Reading & Official DOE Status Hero Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardRecHero"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="@color/deep_teal"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="3dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <TextView
-                    android:id="@+id/tvRecLocation"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Loading measurement..."
-                    android:textColor="@color/mint_teal"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvRecDateTime"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="--"
-                    android:textColor="@color/soft_white"
-                    android:textSize="11sp" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvRecApiValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="--"
-                        android:textColor="@color/surface_white"
-                        android:textSize="48sp"
-                        android:textStyle="bold" />
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="Health Checklist"
+                            android:src="@drawable/health_shield_icon"
+                            app:tint="@color/forest_teal" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="MALAYSIAN DOE STATUS"
-                            android:textColor="@color/soft_white"
-                            android:textSize="10sp"
+                            android:layout_marginStart="8dp"
+                            android:text="Practical Health Action Checklist"
+                            android:textColor="@color/deep_teal"
+                            android:textSize="15sp"
                             android:textStyle="bold" />
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:id="@+id/cardRecStatusBadge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="5dp"
-                            app:cardBackgroundColor="@color/api_good"
-                            app:cardCornerRadius="12dp"
-                            app:cardElevation="0dp">
-
-                            <TextView
-                                android:id="@+id/tvRecStatusName"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:paddingHorizontal="14dp"
-                                android:paddingVertical="5dp"
-                                android:text="Waiting"
-                                android:textColor="@color/surface_white"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-                        </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvChecklist1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@color/soft_white"
+                        android:padding="10dp"
+                        android:text="• Respiratory Protection: --"
+                        android:textColor="@color/dark_text"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvChecklist2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@color/soft_white"
+                        android:padding="10dp"
+                        android:text="• Outdoor Activities: --"
+                        android:textColor="@color/dark_text"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvChecklist3"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@color/soft_white"
+                        android:padding="10dp"
+                        android:text="• Indoor Air Care: --"
+                        android:textColor="@color/dark_text"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvChecklist4"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@color/soft_white"
+                        android:padding="10dp"
+                        android:text="• Sensitive Groups: --"
+                        android:textColor="@color/dark_text"
+                        android:textSize="12sp" />
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginVertical="14dp"
-                    android:background="#40FFFFFF" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="OFFICIAL DOE SUGGESTED ACTION"
-                    android:textColor="@color/mint_teal"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvRecOfficialGuidance"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="--"
-                    android:textColor="@color/surface_white"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvRecClassifierDetail"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="--"
-                    android:textColor="@color/soft_white"
-                    android:textSize="12sp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Practical Action Checklist Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="@color/surface_white"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="1dp"
-            app:strokeColor="@color/card_divider"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
+            <!-- 2 Sensor Environmental Context Panel (Ambient Light + Barometer Together) -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/sensor_card_bg"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/mint_teal"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="Health Checklist"
-                        android:src="@drawable/health_shield_icon"
-                        app:tint="@color/forest_teal" />
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="Practical Health Action Checklist"
+                        android:text="DUAL HARDWARE SENSOR PANEL"
+                        android:textColor="@color/forest_teal"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Supplementary Environmental Context"
                         android:textColor="@color/deep_teal"
                         android:textSize="15sp"
                         android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <!-- Left: Ambient Light (TYPE_LIGHT) -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:background="@color/surface_white"
+                            android:orientation="vertical"
+                            android:padding="12dp">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <ImageView
+                                    android:layout_width="16dp"
+                                    android:layout_height="16dp"
+                                    android:contentDescription="Light"
+                                    android:src="@drawable/light_sensor_icon"
+                                    app:tint="@color/forest_teal" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="5dp"
+                                    android:text="AMBIENT LIGHT"
+                                    android:textColor="@color/forest_teal"
+                                    android:textSize="10sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvDualLightValue"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="Checking..."
+                                android:textColor="@color/deep_teal"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvDualLightContext"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="--"
+                                android:textColor="@color/light_text"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <!-- Right: Barometer (TYPE_PRESSURE) -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:background="@color/surface_white"
+                            android:orientation="vertical"
+                            android:padding="12dp">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <ImageView
+                                    android:layout_width="16dp"
+                                    android:layout_height="16dp"
+                                    android:contentDescription="Pressure"
+                                    android:src="@drawable/pressure_sensor_icon"
+                                    app:tint="@color/forest_teal" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="5dp"
+                                    android:text="BAROMETER"
+                                    android:textColor="@color/forest_teal"
+                                    android:textSize="10sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvDualPressureValue"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="Checking..."
+                                android:textColor="@color/deep_teal"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvDualPressureContext"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="--"
+                                android:textColor="@color/light_text"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSaveEnvSnapshot"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="10dp"
+                        android:backgroundTint="@color/forest_teal"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Save Environmental Snapshot"
+                        android:textAllCaps="false"
+                        android:textColor="@color/surface_white"
+                        android:textSize="12sp"
+                        app:cornerRadius="10dp" />
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                <TextView
-                    android:id="@+id/tvChecklist1"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@color/soft_white"
-                    android:padding="10dp"
-                    android:text="• Respiratory Protection: --"
-                    android:textColor="@color/dark_text"
-                    android:textSize="12sp" />
+            <!-- Implicit Intent Buttons: Share Health Advisory & Check Official DOE APIMS -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnShareAdvisory"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginBottom="8dp"
+                android:backgroundTint="@color/deep_teal"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="Share Health Advisory"
+                android:textAllCaps="false"
+                android:textColor="@color/surface_white"
+                android:textSize="13sp"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/share_icon"
+                app:iconGravity="textStart"
+                app:iconSize="18dp"
+                app:iconTint="@color/surface_white" />
 
-                <TextView
-                    android:id="@+id/tvChecklist2"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="@color/soft_white"
-                    android:padding="10dp"
-                    android:text="• Outdoor Activities: --"
-                    android:textColor="@color/dark_text"
-                    android:textSize="12sp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCheckDoeApims"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginBottom="18dp"
+                android:backgroundTint="@color/surface_white"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="Check Official DOE APIMS (apims.doe.gov.my)"
+                android:textAllCaps="false"
+                android:textColor="@color/forest_teal"
+                android:textSize="12sp"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/mint_teal"
+                app:strokeWidth="1dp" />
 
-                <TextView
-                    android:id="@+id/tvChecklist3"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="@color/soft_white"
-                    android:padding="10dp"
-                    android:text="• Indoor Air Care: --"
-                    android:textColor="@color/dark_text"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tvChecklist4"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="@color/soft_white"
-                    android:padding="10dp"
-                    android:text="• Sensitive Groups: --"
-                    android:textColor="@color/dark_text"
-                    android:textSize="12sp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- 2 Sensor Environmental Context Panel (Ambient Light + Barometer Together) -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="@color/sensor_card_bg"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="1dp"
-            app:strokeColor="@color/mint_teal"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
+            <!-- Malaysian DOE 5-Category Reference RecyclerView -->
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:layout_marginBottom="8dp"
+                android:text="Malaysian DOE Official API Scale"
+                android:textColor="@color/deep_teal"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="DUAL HARDWARE SENSOR PANEL"
-                    android:textColor="@color/forest_teal"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvDoeCategoryGuide"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Supplementary Environmental Context"
-                    android:textColor="@color/deep_teal"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
+    <include layout="@layout/view_bottom_navigation" />
 
-                    <!-- Left: Ambient Light (TYPE_LIGHT) -->
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:background="@color/surface_white"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:contentDescription="Light"
-                                android:src="@drawable/light_sensor_icon"
-                                app:tint="@color/forest_teal" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="5dp"
-                                android:text="AMBIENT LIGHT"
-                                android:textColor="@color/forest_teal"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/tvDualLightValue"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Checking..."
-                            android:textColor="@color/deep_teal"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tvDualLightContext"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="--"
-                            android:textColor="@color/light_text"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-
-                    <!-- Right: Barometer (TYPE_PRESSURE) -->
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1"
-                        android:background="@color/surface_white"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:contentDescription="Pressure"
-                                android:src="@drawable/pressure_sensor_icon"
-                                app:tint="@color/forest_teal" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="5dp"
-                                android:text="BAROMETER"
-                                android:textColor="@color/forest_teal"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/tvDualPressureValue"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Checking..."
-                            android:textColor="@color/deep_teal"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tvDualPressureContext"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="--"
-                            android:textColor="@color/light_text"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSaveEnvSnapshot"
-                    android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:layout_marginTop="10dp"
-                    android:backgroundTint="@color/forest_teal"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:text="Save Environmental Snapshot"
-                    android:textAllCaps="false"
-                    android:textColor="@color/surface_white"
-                    android:textSize="12sp"
-                    app:cornerRadius="10dp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Implicit Intent Buttons: Share Health Advisory & Check Official DOE APIMS -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnShareAdvisory"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginBottom="8dp"
-            android:backgroundTint="@color/deep_teal"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:text="Share Health Advisory"
-            android:textAllCaps="false"
-            android:textColor="@color/surface_white"
-            android:textSize="13sp"
-            app:cornerRadius="12dp"
-            app:icon="@drawable/share_icon"
-            app:iconGravity="textStart"
-            app:iconSize="18dp"
-            app:iconTint="@color/surface_white" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCheckDoeApims"
-            android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:layout_marginBottom="18dp"
-            android:backgroundTint="@color/surface_white"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:text="Check Official DOE APIMS (apims.doe.gov.my)"
-            android:textAllCaps="false"
-            android:textColor="@color/forest_teal"
-            android:textSize="12sp"
-            app:cornerRadius="12dp"
-            app:strokeColor="@color/mint_teal"
-            app:strokeWidth="1dp" />
-
-        <!-- Malaysian DOE 5-Category Reference RecyclerView -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="Malaysian DOE Official API Scale"
-            android:textColor="@color/deep_teal"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvDoeCategoryGuide"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:nestedScrollingEnabled="false" />
-
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+</LinearLayout>

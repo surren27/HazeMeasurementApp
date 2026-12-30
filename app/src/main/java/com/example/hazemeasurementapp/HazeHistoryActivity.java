@@ -12,6 +12,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -38,7 +41,7 @@ import android.content.Intent;
 public class HazeHistoryActivity extends AppCompatActivity implements SensorEventListener {
     private MaterialCardView cardLatestStatus;
     private TextView btnFilter1Day, btnFilter7Days, btnFilter1Month;
-     private View btnBack, cardSearchBar;
+    private View btnBack, cardSearchBar;
     private TextView tvLatestApi, tvLatestStatus, tvLatestLocation, tvLatestDateTime;
     private RecyclerView rvHazeHistory;
 
@@ -61,6 +64,9 @@ public class HazeHistoryActivity extends AppCompatActivity implements SensorEven
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.haze_history_page);
+
+        View historyContent = findViewById(R.id.historyContent);
+        applyHistoryWindowInsets(historyContent);
 
         btnBack = findViewById(R.id.btnBack);
         cardSearchBar = findViewById(R.id.cardSearchBar);
@@ -88,7 +94,9 @@ public class HazeHistoryActivity extends AppCompatActivity implements SensorEven
         });
         rvHazeHistory.setAdapter(adapter);
 
-        btnBack.setOnClickListener(v -> finish());
+        btnBack.setOnClickListener(v -> returnToPreviousScreen());
+        BottomNavigationHelper.setup(this, BottomNavigationHelper.Screen.HISTORY,
+                this::loadRecordsFromFirebase);
         cardSearchBar.setOnClickListener(v ->
                 startActivity(new Intent(HazeHistoryActivity.this, SearchActivityInHazeHistory.class)));
         btnFilter1Day.setOnClickListener(v -> applyDateFilter(1));
@@ -105,6 +113,38 @@ public class HazeHistoryActivity extends AppCompatActivity implements SensorEven
 
         signInAndLoadRecords();
     }
+    /** Keeps the title and header below the Android status bar / camera cut-out. */
+    private void applyHistoryWindowInsets(View content) {
+        if (content == null) return;
+
+        final int initialLeft = content.getPaddingLeft();
+        final int initialTop = content.getPaddingTop();
+        final int initialRight = content.getPaddingRight();
+        final int initialBottom = content.getPaddingBottom();
+
+        ViewCompat.setOnApplyWindowInsetsListener(content, (view, windowInsets) -> {
+            Insets safeInsets = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.statusBars()
+                            | WindowInsetsCompat.Type.displayCutout());
+
+            view.setPadding(
+                    initialLeft + safeInsets.left,
+                    initialTop + safeInsets.top,
+                    initialRight + safeInsets.right,
+                    initialBottom);
+            return windowInsets;
+        });
+
+        ViewCompat.requestApplyInsets(content);
+    }
+
+    /** Closes History and returns to the activity that opened it (normally Home). */
+    private void returnToPreviousScreen() {
+        if (isFinishing()) return;
+        finish();
+        overridePendingTransition(0, 0);
+    }
+
     private void signInAndLoadRecords() {
         FirebaseAuthHelper.ensureSignedIn(new FirebaseAuthHelper.AuthCallback() {
             @Override

@@ -3,6 +3,7 @@ package com.example.hazemeasurementapp;
 import android.Manifest;
 import android.app.DatePickerDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Address;
 import android.location.Geocoder;
@@ -16,14 +17,14 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.content.Intent;
-
-
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -37,12 +38,17 @@ import com.google.firebase.database.ValueEventListener;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-public class SearchActivityInHazeHistory extends AppCompatActivity {
-    private static final int locationPermissionCode = 100;
 
-    private View btnSearchBack, btnNearMe, btnPickDate;
+public class SearchActivityInHazeHistory extends AppCompatActivity {
+
+    private static final int LOCATION_PERMISSION_CODE = 100;
+
+    private View btnSearchBack;
+    private View btnNearMe;
+    private View btnPickDate;
     private EditText etSearchQuery;
     private TextView tvSearchStatus;
     private RecyclerView rvSearchResults;
@@ -60,30 +66,88 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.search_page_in_haze_history);
 
+        setupWindowInsets();
+        initializeViews();
+        setupRecyclerView();
+        setupListeners();
+
+        locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+
+        // Search is a sub-screen of History, so History remains selected.
+        // Tapping History in the bottom bar returns to the main History screen.
+        BottomNavigationHelper.setup(
+                this,
+                BottomNavigationHelper.Screen.HISTORY,
+                this::returnToHistory
+        );
+
+        signInAndLoadRecords();
+    }
+
+    private void initializeViews() {
         btnSearchBack = findViewById(R.id.btnSearchBack);
         btnNearMe = findViewById(R.id.btnNearMe);
         btnPickDate = findViewById(R.id.btnPickDate);
         etSearchQuery = findViewById(R.id.etSearchQuery);
         tvSearchStatus = findViewById(R.id.tvSearchStatus);
         rvSearchResults = findViewById(R.id.rvSearchResults);
+    }
 
+    private void setupWindowInsets() {
+        View root = findViewById(R.id.searchRoot);
+        if (root == null) return;
+
+        int initialLeft = root.getPaddingLeft();
+        int initialTop = root.getPaddingTop();
+        int initialRight = root.getPaddingRight();
+        int initialBottom = root.getPaddingBottom();
+
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, windowInsets) -> {
+            Insets insets = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout()
+            );
+
+            view.setPadding(
+                    initialLeft + insets.left,
+                    initialTop + insets.top,
+                    initialRight + insets.right,
+                    initialBottom + insets.bottom
+            );
+
+            return windowInsets;
+        });
+
+        ViewCompat.requestApplyInsets(root);
+    }
+
+    private void setupRecyclerView() {
         rvSearchResults.setLayoutManager(new LinearLayoutManager(this));
+
         adapter = new HazeHistoryAdapter(searchResults, item -> {
-            Intent intent = new Intent(SearchActivityInHazeHistory.this, MeasurementDetailsActivity.class);
-            intent.putExtra(MeasurementDetailsActivity.EXTRA_RECORD_ID, item.getRecordID());
+            Intent intent = new Intent(
+                    SearchActivityInHazeHistory.this,
+                    MeasurementDetailsActivity.class
+            );
+            intent.putExtra(
+                    MeasurementDetailsActivity.EXTRA_RECORD_ID,
+                    item.getRecordID()
+            );
             startActivity(intent);
         });
+
         rvSearchResults.setAdapter(adapter);
+    }
 
-        locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-
-        btnSearchBack.setOnClickListener(v -> finish());
+    private void setupListeners() {
+        btnSearchBack.setOnClickListener(v -> returnToHistory());
         btnNearMe.setOnClickListener(v -> requestGpsSearch());
         btnPickDate.setOnClickListener(v -> showDatePicker());
 
         etSearchQuery.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                // No action required before the search text changes.
             }
 
             @Override
@@ -93,10 +157,16 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
+                // Filtering is handled in onTextChanged().
             }
         });
+    }
 
-        signInAndLoadRecords();
+    private void returnToHistory() {
+        if (!isFinishing()) {
+            finish();
+            overridePendingTransition(0, 0);
+        }
     }
 
     private void signInAndLoadRecords() {
@@ -108,35 +178,53 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
 
             @Override
             public void onFailure(Exception exception) {
-                Toast.makeText(SearchActivityInHazeHistory.this,
+                tvSearchStatus.setText("Unable to connect to Firebase.");
+                Toast.makeText(
+                        SearchActivityInHazeHistory.this,
                         "Firebase sign-in failed: " + exception.getMessage(),
-                        Toast.LENGTH_LONG).show();
+                        Toast.LENGTH_LONG
+                ).show();
             }
         });
     }
 
     private void loadRecordsFromFirebase() {
+        if (measurementsListener != null) {
+            FirebaseHelper.getInstance().getAllMeasurements()
+                    .removeEventListener(measurementsListener);
+        }
+
         measurementsListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 allRecords.clear();
+
                 for (DataSnapshot child : snapshot.getChildren()) {
                     HazeMeasurement item = child.getValue(HazeMeasurement.class);
                     if (item != null) {
-                        if (item.getRecordID() == null || item.getRecordID().isEmpty()) {
+                        if (item.getRecordID() == null || item.getRecordID().trim().isEmpty()) {
                             item.setRecordID(child.getKey());
                         }
                         allRecords.add(item);
                     }
                 }
+
+                Collections.sort(allRecords, (first, second) -> Long.compare(
+                        second.getCreatedAt() != null ? second.getCreatedAt() : 0L,
+                        first.getCreatedAt() != null ? first.getCreatedAt() : 0L
+                ));
+
                 filterRecords(etSearchQuery.getText().toString());
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(SearchActivityInHazeHistory.this,
+                tvSearchStatus.setText("Unable to load records.");
+                Toast.makeText(
+                        SearchActivityInHazeHistory.this,
                         "Failed to load records: " + error.getMessage(),
-                        Toast.LENGTH_SHORT).show();
+                        Toast.LENGTH_SHORT
+                ).show();
             }
         };
 
@@ -146,39 +234,46 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
 
     private void showDatePicker() {
         Calendar calendar = Calendar.getInstance();
-        int year = calendar.get(Calendar.YEAR);
-        int month = calendar.get(Calendar.MONTH);
-        int day = calendar.get(Calendar.DAY_OF_MONTH);
 
         DatePickerDialog dialog = new DatePickerDialog(
                 this,
                 (view, selectedYear, selectedMonth, selectedDay) -> {
-                    String formattedDate = String.format(
+                    String selectedDate = String.format(
                             Locale.getDefault(),
                             "%02d/%02d/%04d",
                             selectedDay,
                             selectedMonth + 1,
                             selectedYear
                     );
-                    etSearchQuery.setText(formattedDate);
-                    etSearchQuery.setSelection(formattedDate.length());
+                    etSearchQuery.setText(selectedDate);
+                    etSearchQuery.setSelection(selectedDate.length());
                 },
-                year, month, day
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
         );
+
         dialog.show();
     }
 
     private void filterRecords(String rawQuery) {
-        String query = rawQuery == null ? "" : rawQuery.trim().toLowerCase(Locale.ROOT);
+        String query = rawQuery == null
+                ? ""
+                : rawQuery.trim().toLowerCase(Locale.ROOT);
+
         searchResults.clear();
 
         for (HazeMeasurement item : allRecords) {
-            String loc = item.getLocationName() != null ? item.getLocationName() : "";
-            String st = item.getState() != null ? item.getState() : "";
-            String fullLocation = (loc + ", " + st).toLowerCase(Locale.ROOT);
-            String date = item.getDate() != null ? item.getDate().toLowerCase(Locale.ROOT) : "";
+            String location = item.getLocationName() == null ? "" : item.getLocationName();
+            String state = item.getState() == null ? "" : item.getState();
+            String fullLocation = (location + ", " + state).toLowerCase(Locale.ROOT);
+            String date = item.getDate() == null ? "" : item.getDate().toLowerCase(Locale.ROOT);
 
-            if (query.isEmpty() || fullLocation.contains(query) || date.contains(query)) {
+            if (query.isEmpty()
+                    || fullLocation.contains(query)
+                    || location.toLowerCase(Locale.ROOT).contains(query)
+                    || state.toLowerCase(Locale.ROOT).contains(query)
+                    || date.contains(query)) {
                 searchResults.add(item);
             }
         }
@@ -187,7 +282,7 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
 
         int count = searchResults.size();
         if (count == 0) {
-            tvSearchStatus.setText("Showing 0 records (no match found)");
+            tvSearchStatus.setText("Showing 0 records · No match found");
         } else if (count == 1) {
             tvSearchStatus.setText("Showing 1 record");
         } else {
@@ -197,9 +292,12 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
 
     private void requestGpsSearch() {
         boolean fineGranted = ContextCompat.checkSelfPermission(
-                this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                this, Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED;
+
         boolean coarseGranted = ContextCompat.checkSelfPermission(
-                this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                this, Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED;
 
         if (!fineGranted && !coarseGranted) {
             ActivityCompat.requestPermissions(
@@ -208,7 +306,7 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
                             Manifest.permission.ACCESS_FINE_LOCATION,
                             Manifest.permission.ACCESS_COARSE_LOCATION
                     },
-                    locationPermissionCode
+                    LOCATION_PERMISSION_CODE
             );
             return;
         }
@@ -218,7 +316,7 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
 
     private void fetchCurrentLocation() {
         if (locationManager == null) {
-            Toast.makeText(this, "Location service unavailable on this device", Toast.LENGTH_SHORT).show();
+            tvSearchStatus.setText("Location service is unavailable.");
             return;
         }
 
@@ -226,12 +324,17 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
         boolean networkEnabled = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
 
         if (!gpsEnabled && !networkEnabled) {
-            Toast.makeText(this, "Please turn on GPS/Location in settings", Toast.LENGTH_LONG).show();
+            Toast.makeText(
+                    this,
+                    "Please enable GPS or Location services.",
+                    Toast.LENGTH_LONG
+            ).show();
             return;
         }
 
         try {
             Location lastLocation = null;
+
             if (gpsEnabled) {
                 lastLocation = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
             }
@@ -241,28 +344,39 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
 
             if (lastLocation != null) {
                 resolveLocationName(lastLocation);
-            } else {
-                tvSearchStatus.setText("Getting current GPS location...");
-                String provider = gpsEnabled ? LocationManager.GPS_PROVIDER : LocationManager.NETWORK_PROVIDER;
-
-                locationListener = new LocationListener() {
-                    @Override
-                    public void onLocationChanged(@NonNull Location location) {
-                        locationManager.removeUpdates(this);
-                        resolveLocationName(location);
-                    }
-                };
-                locationManager.requestLocationUpdates(provider, 0, 0, locationListener);
+                return;
             }
-        } catch (SecurityException e) {
-            Toast.makeText(this, "Location permission is required", Toast.LENGTH_SHORT).show();
+
+            tvSearchStatus.setText("Getting current GPS location...");
+            String provider = gpsEnabled
+                    ? LocationManager.GPS_PROVIDER
+                    : LocationManager.NETWORK_PROVIDER;
+
+            if (locationListener != null) {
+                locationManager.removeUpdates(locationListener);
+            }
+
+            locationListener = new LocationListener() {
+                @Override
+                public void onLocationChanged(@NonNull Location location) {
+                    if (locationManager != null) {
+                        locationManager.removeUpdates(this);
+                    }
+                    locationListener = null;
+                    resolveLocationName(location);
+                }
+            };
+
+            locationManager.requestLocationUpdates(provider, 1000L, 0f, locationListener);
+
+        } catch (SecurityException exception) {
+            Toast.makeText(this, "Location permission is required.", Toast.LENGTH_SHORT).show();
         }
     }
 
     private void resolveLocationName(Location location) {
         tvSearchStatus.setText("Detecting nearby area...");
 
-        // Geocoder uses network I/O, so run off the main UI thread
         new Thread(() -> {
             String city = "";
             String state = "";
@@ -271,26 +385,27 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
                 Geocoder geocoder = new Geocoder(this, Locale.getDefault());
                 try {
                     List<Address> addresses = geocoder.getFromLocation(
-                            location.getLatitude(), location.getLongitude(), 1
+                            location.getLatitude(),
+                            location.getLongitude(),
+                            1
                     );
+
                     if (addresses != null && !addresses.isEmpty()) {
                         Address address = addresses.get(0);
-                        if (address.getLocality() != null) {
-                            city = address.getLocality();
-                        }
-                        if (address.getAdminArea() != null) {
-                            state = address.getAdminArea();
-                        }
+                        if (address.getLocality() != null) city = address.getLocality();
+                        if (address.getAdminArea() != null) state = address.getAdminArea();
                     }
                 } catch (IOException ignored) {
+                    // GPS coordinates remain available even if reverse geocoding fails.
                 }
             }
 
-            String finalCity = city;
-            String finalState = state;
+            String resolvedCity = city;
+            String resolvedState = state;
+
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
-                    applyGpsResult(finalCity, finalState, location);
+                    applyGpsResult(resolvedCity, resolvedState, location);
                 }
             });
         }).start();
@@ -302,31 +417,38 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
         if (searchTerm.isEmpty()) {
             tvSearchStatus.setText(String.format(
                     Locale.getDefault(),
-                    "GPS detected (%.4f, %.4f) - area name unavailable",
-                    location.getLatitude(), location.getLongitude()
+                    "GPS detected (%.4f, %.4f), but the area name is unavailable.",
+                    location.getLatitude(),
+                    location.getLongitude()
             ));
-            Toast.makeText(this, "Could not resolve city/state name", Toast.LENGTH_SHORT).show();
             return;
         }
 
         etSearchQuery.setText(searchTerm);
         etSearchQuery.setSelection(searchTerm.length());
 
-        // Fall back to state if exact city has no records
-        if (searchResults.isEmpty() && !state.isEmpty() && !state.equalsIgnoreCase(searchTerm)) {
+        if (searchResults.isEmpty() && !state.isEmpty()
+                && !state.equalsIgnoreCase(searchTerm)) {
             etSearchQuery.setText(state);
             etSearchQuery.setSelection(state.length());
-            Toast.makeText(this, "GPS: " + city + " (showing " + state + ")", Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                    this,
+                    "No records for " + city + "; showing " + state + " instead.",
+                    Toast.LENGTH_SHORT
+            ).show();
         } else {
             Toast.makeText(this, "GPS location: " + searchTerm, Toast.LENGTH_SHORT).show();
         }
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
-                                           @NonNull int[] grantResults) {
+    public void onRequestPermissionsResult(
+            int requestCode,
+            @NonNull String[] permissions,
+            @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == locationPermissionCode) {
+
+        if (requestCode == LOCATION_PERMISSION_CODE) {
             boolean granted = false;
             for (int result : grantResults) {
                 if (result == PackageManager.PERMISSION_GRANTED) {
@@ -334,10 +456,11 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
                     break;
                 }
             }
+
             if (granted) {
                 fetchCurrentLocation();
             } else {
-                Toast.makeText(this, "Location permission denied", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Location permission denied.", Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -347,15 +470,20 @@ public class SearchActivityInHazeHistory extends AppCompatActivity {
         super.onPause();
         if (locationManager != null && locationListener != null) {
             locationManager.removeUpdates(locationListener);
+            locationListener = null;
         }
     }
 
     @Override
     protected void onDestroy() {
-        super.onDestroy();
         if (measurementsListener != null) {
             FirebaseHelper.getInstance().getAllMeasurements()
                     .removeEventListener(measurementsListener);
         }
+        if (locationManager != null && locationListener != null) {
+            locationManager.removeUpdates(locationListener);
+            locationListener = null;
+        }
+        super.onDestroy();
     }
 }

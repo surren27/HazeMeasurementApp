@@ -14,6 +14,9 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.example.hazemeasurementapp.database.FirebaseAuthHelper;
 import com.example.hazemeasurementapp.database.FirebaseHelper;
@@ -46,6 +49,14 @@ public class MeasurementDetailsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_measurement_details);
 
+        setupWindowInsets();
+        BottomNavigationHelper.setup(
+                this,
+                BottomNavigationHelper.Screen.HISTORY,
+                () -> BottomNavigationHelper.openScreen(
+                        this, BottomNavigationHelper.Screen.HISTORY)
+        );
+
         btnDetailsBack = findViewById(R.id.btnDetailsBack);
         cardDetailStatus = findViewById(R.id.cardDetailStatus);
         tvDetailApi = findViewById(R.id.tvDetailApi);
@@ -72,6 +83,27 @@ public class MeasurementDetailsActivity extends AppCompatActivity {
         btnDeleteRecord.setOnClickListener(v -> showDeleteConfirmation());
 
         signInAndLoadRecord();
+    }
+
+    private void setupWindowInsets() {
+        View root = findViewById(R.id.detailsRoot);
+        int initialLeft = root.getPaddingLeft();
+        int initialTop = root.getPaddingTop();
+        int initialRight = root.getPaddingRight();
+        int initialBottom = root.getPaddingBottom();
+
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, windowInsets) -> {
+            Insets systemBars = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout());
+            view.setPadding(
+                    initialLeft + systemBars.left,
+                    initialTop + systemBars.top,
+                    initialRight + systemBars.right,
+                    initialBottom + systemBars.bottom);
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(root);
     }
 
     private void signInAndLoadRecord() {
