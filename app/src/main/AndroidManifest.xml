@@ -17,7 +17,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.HazeMeasurementApp">
 
-        <!-- Splash Screen - Application Launcher -->
+        <!-- Splash Screen -->
         <activity
             android:name=".SplashActivity"
             android:exported="true">
@@ -34,6 +34,11 @@
             android:name=".MainActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Saved Locations - Member 1 -->
+        <activity
+            android:name=".SavedLocationsActivity"
+            android:exported="false" />
 
         <!-- Haze History - Member 3 -->
         <activity

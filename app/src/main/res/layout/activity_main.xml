@@ -155,6 +155,23 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+
+            <!-- Saved Locations Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSavedLocations"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginBottom="16dp"
+                android:text="Manage Saved Locations"
+                android:textAllCaps="false"
+                android:textColor="@color/forest_teal"
+                android:textSize="13sp"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/mint_teal"
+                app:strokeWidth="1dp" />
+
+
             <!-- Main API card. The mist layer is decorative and does not represent sensor data. -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -251,6 +268,46 @@
                     </LinearLayout>
                 </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- Dashboard actions: measurement details and implicit sharing -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="-6dp"
+                android:layout_marginBottom="18dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnViewMeasurementDetails"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1.25"
+                    android:text="View Details"
+                    android:textAllCaps="false"
+                    android:textColor="@color/forest_teal"
+                    android:textSize="11sp"
+                    app:cornerRadius="11dp"
+                    app:strokeColor="@color/mint_teal"
+                    app:strokeWidth="1dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnShareDashboardSummary"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="Share Summary"
+                    android:textAllCaps="false"
+                    android:textColor="@color/surface_white"
+                    android:textSize="11sp"
+                    app:backgroundTint="@color/forest_teal"
+                    app:cornerRadius="11dp" />
+
+            </LinearLayout>
 
             <!-- Environmental information -->
             <TextView

@@ -9,7 +9,9 @@
         android:scaleX="0.82"
         android:scaleY="0.82"
         android:pivotX="48"
-        android:pivotY="48">
+        android:pivotY="48"
+        android:translateX="5"
+        android:translateY="7.5">
 
         <!-- White leaf -->
         <path
