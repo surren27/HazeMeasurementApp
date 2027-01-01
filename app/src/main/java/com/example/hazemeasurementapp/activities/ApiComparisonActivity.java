@@ -821,8 +821,7 @@ public class ApiComparisonActivity extends AppCompatActivity implements SensorEv
         if (event.sensor.getType() == Sensor.TYPE_PRESSURE && event.values.length > 0) {
             currentPressureHpa = event.values[0];
             tvLivePressureValue.setText(String.format(Locale.US, "%.1f hPa", currentPressureHpa));
-            tvPressureCondition.setText("Condition: "
-                    + ReportAnalyticsHelper.getPressureConditionLabel(currentPressureHpa));
+            tvPressureCondition.setText("Condition: " + ReportAnalyticsHelper.getPressureConditionLabel(currentPressureHpa));
             updatePressureComparisonLine();
         }
     }
