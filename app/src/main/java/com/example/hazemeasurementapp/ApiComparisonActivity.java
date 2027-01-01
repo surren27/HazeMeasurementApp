@@ -1,4 +1,4 @@
-package com.example.hazemeasurementapp.activities;
+package com.example.hazemeasurementapp;
 
 import android.content.Context;
 import android.content.Intent;
@@ -24,8 +24,6 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.hazemeasurementapp.R;
-import com.example.hazemeasurementapp.BottomNavigationHelper;
 import com.example.hazemeasurementapp.adapters.ApiComparisonAdapter;
 import com.example.hazemeasurementapp.database.FirebaseAuthHelper;
 import com.example.hazemeasurementapp.database.FirebaseHelper;
@@ -834,8 +832,7 @@ public class ApiComparisonActivity extends AppCompatActivity implements SensorEv
         if (event.sensor.getType() == Sensor.TYPE_PRESSURE && event.values.length > 0) {
             currentPressureHpa = event.values[0];
             tvLivePressureValue.setText(String.format(Locale.US, "%.1f hPa", currentPressureHpa));
-            tvPressureCondition.setText("Condition: "
-                    + ReportAnalyticsHelper.getPressureConditionLabel(currentPressureHpa));
+            tvPressureCondition.setText("Condition: " + ReportAnalyticsHelper.getPressureConditionLabel(currentPressureHpa));
             updatePressureComparisonLine();
         }
     }

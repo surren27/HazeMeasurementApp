@@ -529,15 +529,6 @@
                     android:textColor="@color/dark_text"
                     android:textSize="13sp" />
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Note: Supplementary environmental context only — does not measure API, PM2.5, or PM10 directly."
-                    android:textColor="@color/light_text"
-                    android:textSize="11sp"
-                    android:textStyle="italic" />
-
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnLogLightContext"
                     android:layout_width="wrap_content"

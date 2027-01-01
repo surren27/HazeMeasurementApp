@@ -103,8 +103,7 @@ public final class BottomNavigationHelper {
                 break;
 
             case REPORTS:
-                destination = com.example.hazemeasurementapp.activities
-                        .HazeReportActivity.class;
+                destination = HazeReportActivity.class;
                 break;
 
             case SAVED:
