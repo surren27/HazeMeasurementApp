@@ -25,6 +25,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.hazemeasurementapp.R;
+import com.example.hazemeasurementapp.BottomNavigationHelper;
 import com.example.hazemeasurementapp.adapters.ApiComparisonAdapter;
 import com.example.hazemeasurementapp.database.FirebaseAuthHelper;
 import com.example.hazemeasurementapp.database.FirebaseHelper;
@@ -131,6 +132,12 @@ public class ApiComparisonActivity extends AppCompatActivity implements SensorEv
         setupRecyclerView();
         initializeBarometerSensor();
         setupListeners();
+        BottomNavigationHelper.setup(
+                this,
+                BottomNavigationHelper.Screen.REPORTS,
+                () -> BottomNavigationHelper.openScreen(
+                        this, BottomNavigationHelper.Screen.REPORTS)
+        );
         authenticateAndLoadMeasurements();
     }
 
@@ -179,18 +186,24 @@ public class ApiComparisonActivity extends AppCompatActivity implements SensorEv
     }
 
     private void setupWindowInsets() {
-        View scrollView = findViewById(R.id.comparisonScrollView);
-        int left = scrollView.getPaddingLeft();
-        int top = scrollView.getPaddingTop();
-        int right = scrollView.getPaddingRight();
-        int bottom = scrollView.getPaddingBottom();
+        View root = findViewById(R.id.comparisonRoot);
+        int left = root.getPaddingLeft();
+        int top = root.getPaddingTop();
+        int right = root.getPaddingRight();
+        int bottom = root.getPaddingBottom();
 
-        ViewCompat.setOnApplyWindowInsetsListener(scrollView, (view, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(left + bars.left, top + bars.top, right + bars.right, bottom + bars.bottom);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout());
+            view.setPadding(
+                    left + bars.left,
+                    top + bars.top,
+                    right + bars.right,
+                    bottom + bars.bottom);
             return insets;
         });
-        ViewCompat.requestApplyInsets(scrollView);
+        ViewCompat.requestApplyInsets(root);
     }
 
     private void setupRecyclerView() {

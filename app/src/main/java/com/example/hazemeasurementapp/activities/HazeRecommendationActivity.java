@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.hazemeasurementapp.R;
+import com.example.hazemeasurementapp.BottomNavigationHelper;
 import com.example.hazemeasurementapp.adapters.RecommendationGuideAdapter;
 import com.example.hazemeasurementapp.database.FirebaseAuthHelper;
 import com.example.hazemeasurementapp.database.FirebaseHelper;
@@ -118,6 +119,12 @@ public class HazeRecommendationActivity extends AppCompatActivity implements Sen
         setupDoeGuideRecyclerView();
         initializeDualSensors();
         setupClickListeners();
+        BottomNavigationHelper.setup(
+                this,
+                BottomNavigationHelper.Screen.REPORTS,
+                () -> BottomNavigationHelper.openScreen(
+                        this, BottomNavigationHelper.Screen.REPORTS)
+        );
         resolveIncomingIntentOrFetchLatest();
     }
 
@@ -149,18 +156,24 @@ public class HazeRecommendationActivity extends AppCompatActivity implements Sen
     }
 
     private void setupWindowInsets() {
-        View scrollView = findViewById(R.id.recommendationScrollView);
-        int left = scrollView.getPaddingLeft();
-        int top = scrollView.getPaddingTop();
-        int right = scrollView.getPaddingRight();
-        int bottom = scrollView.getPaddingBottom();
+        View root = findViewById(R.id.recommendationRoot);
+        int left = root.getPaddingLeft();
+        int top = root.getPaddingTop();
+        int right = root.getPaddingRight();
+        int bottom = root.getPaddingBottom();
 
-        ViewCompat.setOnApplyWindowInsetsListener(scrollView, (view, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(left + bars.left, top + bars.top, right + bars.right, bottom + bars.bottom);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout());
+            view.setPadding(
+                    left + bars.left,
+                    top + bars.top,
+                    right + bars.right,
+                    bottom + bars.bottom);
             return insets;
         });
-        ViewCompat.requestApplyInsets(scrollView);
+        ViewCompat.requestApplyInsets(root);
     }
 
     private void setupDoeGuideRecyclerView() {

@@ -28,6 +28,12 @@ public class HazeMeasurement {
     private Long createdAt;
     private Long updatedAt;
 
+    // Optional provenance fields for live DOE APIMS or manual/sample readings.
+    private String apiSource;
+    private String stationId;
+    private String stationName;
+    private String sourceTimestamp;
+
     // Required empty constructor for Firebase
     public HazeMeasurement() {
     }
@@ -193,4 +199,16 @@ public class HazeMeasurement {
     public void setUpdatedAt(Long updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    public String getApiSource() { return apiSource; }
+    public void setApiSource(String apiSource) { this.apiSource = apiSource; }
+
+    public String getStationId() { return stationId; }
+    public void setStationId(String stationId) { this.stationId = stationId; }
+
+    public String getStationName() { return stationName; }
+    public void setStationName(String stationName) { this.stationName = stationName; }
+
+    public String getSourceTimestamp() { return sourceTimestamp; }
+    public void setSourceTimestamp(String sourceTimestamp) { this.sourceTimestamp = sourceTimestamp; }
 }

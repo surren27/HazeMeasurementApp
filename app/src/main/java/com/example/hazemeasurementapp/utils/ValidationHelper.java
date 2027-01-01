@@ -10,23 +10,26 @@ public final class ValidationHelper {
         return value == null || value.trim().isEmpty();
     }
 
+    // API validation (0-500)
     public static boolean isValidApiReading(String value) {
-
         if (isEmpty(value)) {
             return false;
         }
 
         try {
             int apiReading = Integer.parseInt(value.trim());
-            return apiReading >= 0;
-
+            return apiReading >= 0 && apiReading <= 500;
         } catch (NumberFormatException e) {
             return false;
         }
     }
 
-    public static String getApiValidationMessage(String value) {
+    // Compatible with Member 1's method name
+    public static boolean isValidApiValue(String value) {
+        return isValidApiReading(value);
+    }
 
+    public static String getApiValidationMessage(String value) {
         if (isEmpty(value)) {
             return "API reading is required.";
         }
@@ -34,8 +37,8 @@ public final class ValidationHelper {
         try {
             int apiReading = Integer.parseInt(value.trim());
 
-            if (apiReading < 0) {
-                return "API reading cannot be negative.";
+            if (apiReading < 0 || apiReading > 500) {
+                return "API reading must be between 0 and 500.";
             }
 
         } catch (NumberFormatException e) {
@@ -45,6 +48,24 @@ public final class ValidationHelper {
         return "";
     }
 
+    // Decimal validation for PM2.5, PM10, temperature and humidity
+    public static boolean isValidDouble(
+            String input, double min, double max) {
+
+        if (isEmpty(input)) {
+            return false;
+        }
+
+        try {
+            double value = Double.parseDouble(input.trim());
+            return Double.isFinite(value)
+                    && value >= min && value <= max;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    // Validate required measurement information
     public static String validateMeasurement(
             String location,
             String state,
@@ -68,12 +89,6 @@ public final class ValidationHelper {
             return "Time is required.";
         }
 
-        String apiMessage = getApiValidationMessage(apiReading);
-
-        if (!apiMessage.isEmpty()) {
-            return apiMessage;
-        }
-
-        return "";
+        return getApiValidationMessage(apiReading);
     }
 }
