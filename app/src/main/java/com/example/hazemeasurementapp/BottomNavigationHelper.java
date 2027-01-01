@@ -67,7 +67,7 @@ public final class BottomNavigationHelper {
                 destination = HazeHistoryActivity.class;
                 break;
             case REPORTS:
-                destination = com.example.hazemeasurementapp.activities.HazeReportActivity.class;
+                destination = HazeReportActivity.class;
                 break;
             case HOME:
             default:

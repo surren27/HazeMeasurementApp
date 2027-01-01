@@ -33,7 +33,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.hazemeasurementapp.activities.HazeReportActivity;
 import com.example.hazemeasurementapp.database.FirebaseHelper;
 import com.example.hazemeasurementapp.models.HazeMeasurement;
 import com.example.hazemeasurementapp.utils.ApiClassifier;

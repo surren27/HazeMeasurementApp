@@ -516,7 +516,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="BAROMETER SENSOR (TYPE_PRESSURE)"
+                                android:text="BAROMETER SENSOR"
                                 android:textColor="@color/forest_teal"
                                 android:textSize="10sp"
                                 android:textStyle="bold" />
@@ -559,15 +559,6 @@
                         android:textColor="@color/forest_teal"
                         android:textSize="12sp"
                         android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Disclaimer: Supplementary environmental context only — atmospheric pressure does not measure API, PM2.5, or PM10 directly."
-                        android:textColor="@color/light_text"
-                        android:textSize="11sp"
-                        android:textStyle="italic" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSavePressureEvent"

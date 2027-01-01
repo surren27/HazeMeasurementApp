@@ -1,4 +1,4 @@
-package com.example.hazemeasurementapp.activities;
+package com.example.hazemeasurementapp;
 
 import android.content.Context;
 import android.content.Intent;
@@ -20,8 +20,6 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.hazemeasurementapp.R;
-import com.example.hazemeasurementapp.BottomNavigationHelper;
 import com.example.hazemeasurementapp.adapters.HazeReportAdapter;
 import com.example.hazemeasurementapp.database.FirebaseAuthHelper;
 import com.example.hazemeasurementapp.database.FirebaseHelper;
@@ -68,7 +66,7 @@ public class HazeReportActivity extends AppCompatActivity implements SensorEvent
 
     private ApiChartView apiChartView;
 
-    // Sensor 1: Ambient Light Sensor (TYPE_LIGHT)
+    // Sensor 1: Ambient Light Sensor
     private TextView tvLightLuxValue;
     private TextView tvLightContextLabel;
     private MaterialButton btnLogLightContext;
@@ -390,7 +388,7 @@ public class HazeReportActivity extends AppCompatActivity implements SensorEvent
                 + contextLabel + "; supplementary environmental context only)";
 
         FirebaseHelper.getInstance()
-                .addSensorEvent("Ambient Light (TYPE_LIGHT)", description, roundedLux)
+                .addSensorEvent("Ambient Light (Report)", description, roundedLux)
                 .addOnSuccessListener(unused -> Toast.makeText(
                         HazeReportActivity.this,
                         "Logged " + roundedLux + " lx to Firebase SensorEvents.",
