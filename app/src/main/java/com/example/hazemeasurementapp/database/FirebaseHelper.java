@@ -1,7 +1,8 @@
-
 package com.example.hazemeasurementapp.database;
 
 import com.example.hazemeasurementapp.models.HazeMeasurement;
+import com.example.hazemeasurementapp.models.SavedLocation;
+
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
@@ -18,6 +19,7 @@ public class FirebaseHelper {
 
     private final DatabaseReference measurementsReference;
     private final DatabaseReference sensorEventsReference;
+    private final DatabaseReference savedLocationsReference;
 
     private FirebaseHelper() {
 
@@ -29,6 +31,9 @@ public class FirebaseHelper {
 
         sensorEventsReference =
                 database.getReference("SensorEvents");
+
+        savedLocationsReference =
+                database.getReference("SavedLocations");
     }
 
     public static synchronized FirebaseHelper getInstance() {
@@ -39,6 +44,10 @@ public class FirebaseHelper {
 
         return instance;
     }
+
+    // =========================================
+    // HAZE MEASUREMENTS
+    // =========================================
 
     // CREATE
     public Task<Void> addMeasurement(HazeMeasurement measurement) {
@@ -86,7 +95,60 @@ public class FirebaseHelper {
                 .removeValue();
     }
 
+    // =========================================
+    // SAVED LOCATIONS
+    // =========================================
+
+    // CREATE
+    public Task<Void> addSavedLocation(SavedLocation location) {
+
+        DatabaseReference reference = savedLocationsReference.push();
+
+        location.setId(reference.getKey());
+
+        long currentTime = System.currentTimeMillis();
+
+        location.setCreatedAt(currentTime);
+        location.setUpdatedAt(currentTime);
+
+        return reference.setValue(location);
+    }
+
+    // READ ALL
+    public DatabaseReference getAllSavedLocations() {
+        return savedLocationsReference;
+    }
+
+    // READ ONE
+    public DatabaseReference getSavedLocation(String id) {
+        return savedLocationsReference.child(id);
+    }
+
+    // UPDATE
+    public Task<Void> updateSavedLocation(
+            String id,
+            SavedLocation location) {
+
+        location.setId(id);
+        location.setUpdatedAt(System.currentTimeMillis());
+
+        return savedLocationsReference
+                .child(id)
+                .setValue(location);
+    }
+
+    // DELETE
+    public Task<Void> deleteSavedLocation(String id) {
+
+        return savedLocationsReference
+                .child(id)
+                .removeValue();
+    }
+
+    // =========================================
     // SENSOR EVENTS
+    // =========================================
+
     public Task<Void> addSensorEvent(
             String sensorType,
             String eventDescription,

@@ -2,7 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Internet and Location Permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -17,11 +16,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.HazeMeasurementApp">
 
-        <!-- Haze Dashboard - Member 1 -->
+        <!-- Splash Screen -->
         <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:name=".SplashActivity"
+            android:exported="true">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -30,7 +28,17 @@
 
         </activity>
 
-        <!-- Haze History - Member 3 -->
+        <!-- Member 1: Haze Dashboard -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".SavedLocationsActivity"
+            android:exported="false" />
+
+        <!-- Member 3: Haze History -->
         <activity
             android:name=".HazeHistoryActivity"
             android:exported="false" />
@@ -43,7 +51,7 @@
             android:name=".MeasurementDetailsActivity"
             android:exported="false" />
 
-        <!-- Haze Reports - Member 4 -->
+        <!-- Member 4: Haze Reports -->
         <activity
             android:name=".HazeReportActivity"
             android:exported="false" />
@@ -56,13 +64,12 @@
             android:name=".HazeRecommendationActivity"
             android:exported="false" />
 
-        <!-- Haze Measurement - Member 2 -->
+        <!-- Member 2: Haze Measurement -->
         <activity
             android:name=".RecordHazeActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Manual Location Picker - Member 2 -->
         <activity
             android:name=".LocationPickerActivity"
             android:exported="false"

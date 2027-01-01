@@ -60,6 +60,12 @@ public class MainActivity extends AppCompatActivity {
 
     private static final int LOCATION_PERMISSION_REQUEST = 100;
 
+    public static final String EXTRA_SELECTED_LOCATION_NAME =
+            "extra_selected_location_name";
+
+    public static final String EXTRA_SELECTED_LOCATION_STATE =
+            "extra_selected_location_state";
+
     private TextView tvLocation;
     private TextView tvApiCardLocation;
     private TextView tvApiValue;
@@ -71,7 +77,12 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvGpsStatusCard;
 
     private MaterialButton btnChooseLocation;
+    private MaterialButton btnSavedLocations;
+    private MaterialButton btnViewMeasurementDetails;
+    private MaterialButton btnShareDashboardSummary;
     private View btnRefreshDashboard;
+
+    private HazeMeasurement currentMeasurement;
 
     private DatabaseReference measurementsReference;
     private ValueEventListener measurementsListener;
@@ -81,7 +92,7 @@ public class MainActivity extends AppCompatActivity {
     private LocationListener locationListener;
     private boolean locationUpdatesActive = false;
 
-    // Member 2: Barometer sensor.
+    // Member 1: Barometer sensor.
     private SensorManager sensorManager;
     private Sensor pressureSensor;
     private SensorEventListener pressureSensorListener;
@@ -133,6 +144,31 @@ public class MainActivity extends AppCompatActivity {
         displayNoMeasurement("Detecting your location. Please wait.");
         loadLatestMeasurement();
         startGpsUpdates();
+
+        // Apply a saved location when this dashboard is opened from Saved Locations.
+        applySavedLocationIntent(getIntent());
+    }
+
+    private void applySavedLocationIntent(Intent intent) {
+        if (intent == null) return;
+
+        String locationName = intent.getStringExtra(
+                EXTRA_SELECTED_LOCATION_NAME
+        );
+        String state = intent.getStringExtra(
+                EXTRA_SELECTED_LOCATION_STATE
+        );
+
+        if (locationName != null && state != null
+                && !locationName.trim().isEmpty()
+                && !state.trim().isEmpty()) {
+
+            selectManualLocation(locationName, state);
+
+            // Prevent the same selection from being applied again.
+            intent.removeExtra(EXTRA_SELECTED_LOCATION_NAME);
+            intent.removeExtra(EXTRA_SELECTED_LOCATION_STATE);
+        }
     }
 
     private void initializeViews() {
@@ -147,8 +183,10 @@ public class MainActivity extends AppCompatActivity {
         tvGpsStatusCard = findViewById(R.id.tvGpsStatusCard);
 
         btnChooseLocation = findViewById(R.id.btnChooseLocation);
+        btnSavedLocations = findViewById(R.id.btnSavedLocations);
+        btnViewMeasurementDetails = findViewById(R.id.btnViewMeasurementDetails);
+        btnShareDashboardSummary = findViewById(R.id.btnShareDashboardSummary);
         btnRefreshDashboard = findViewById(R.id.btnRefreshDashboard);
-
     }
 
     private void setupWindowInsets() {
@@ -207,6 +245,24 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupLocationSelection() {
         btnChooseLocation.setOnClickListener(v -> showLocationDialog());
+
+        btnSavedLocations.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    SavedLocationsActivity.class
+            );
+            startActivity(intent);
+        });
+
+        btnViewMeasurementDetails.setOnClickListener(v -> showMeasurementDetails());
+        btnShareDashboardSummary.setOnClickListener(v -> shareDashboardSummary());
+
+        // Refresh the latest Firebase measurement data when the refresh icon is tapped.
+        if (btnRefreshDashboard != null) {
+            btnRefreshDashboard.setOnClickListener(v ->
+                    refreshDashboardFromFirebase()
+            );
+        }
     }
 
     private void showLocationDialog() {
@@ -328,6 +384,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
+                currentMeasurement = null;
                 tvApiValue.setText("--");
                 tvApiStatus.setText("Unable to load data");
                 tvLastUpdated.setText("Please check your Firebase connection.");
@@ -407,6 +464,7 @@ public class MainActivity extends AppCompatActivity {
     // -------------------------------------------------------------------------
 
     private void displayMeasurement(HazeMeasurement measurement) {
+        currentMeasurement = measurement;
         Integer apiReading = measurement.getApiReading();
         updateApiCardLocationLabel();
 
@@ -471,6 +529,106 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void showMeasurementDetails() {
+        if (currentMeasurement == null) {
+            Toast.makeText(this,
+                    "No measurement details are available for this location.",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        HazeMeasurement measurement = currentMeasurement;
+        Integer apiReading = measurement.getApiReading();
+        String hazeStatus = apiReading != null && apiReading >= 0 && apiReading <= 500
+                ? ApiClassifier.getHazeStatus(apiReading)
+                : "Unavailable";
+
+        StringBuilder details = new StringBuilder();
+        details.append("Location: ")
+                .append(valueOrUnavailable(measurement.getLocationName()))
+                .append(", ")
+                .append(valueOrUnavailable(measurement.getState()))
+                .append("\nDate: ")
+                .append(valueOrUnavailable(measurement.getDate()))
+                .append("\nTime: ")
+                .append(valueOrUnavailable(measurement.getTime()))
+                .append("\nAPI Reading: ")
+                .append(apiReading == null ? "Unavailable" : apiReading)
+                .append("\nHaze Status: ")
+                .append(hazeStatus);
+
+        appendOptionalDetail(details, "PM2.5", measurement.getPm25(), " µg/m³");
+        appendOptionalDetail(details, "PM10", measurement.getPm10(), " µg/m³");
+        appendOptionalDetail(details, "Temperature", measurement.getTemperatureC(), " °C");
+        appendOptionalDetail(details, "Humidity", measurement.getHumidityPercent(), "%");
+
+        String recommendation = measurement.getRecommendation();
+        if (recommendation == null || recommendation.trim().isEmpty()) {
+            recommendation = apiReading != null && apiReading >= 0 && apiReading <= 500
+                    ? ApiClassifier.getRecommendation(apiReading)
+                    : "No recommendation available.";
+        }
+        details.append("\n\nRecommendation: ").append(recommendation);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Measurement Details")
+                .setMessage(details.toString())
+                .setPositiveButton("Close", null)
+                .show();
+    }
+
+    private void shareDashboardSummary() {
+        if (currentMeasurement == null) {
+            Toast.makeText(this,
+                    "There is no API measurement to share.",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        HazeMeasurement measurement = currentMeasurement;
+        Integer apiReading = measurement.getApiReading();
+        String hazeStatus = apiReading != null && apiReading >= 0 && apiReading <= 500
+                ? ApiClassifier.getHazeStatus(apiReading)
+                : "Unavailable";
+        String recommendation = measurement.getRecommendation();
+        if (recommendation == null || recommendation.trim().isEmpty()) {
+            recommendation = apiReading != null && apiReading >= 0 && apiReading <= 500
+                    ? ApiClassifier.getRecommendation(apiReading)
+                    : "No recommendation available.";
+        }
+
+        String summary = "CLEAN AIR – HAZE DASHBOARD\n\n"
+                + "Location: " + valueOrUnavailable(measurement.getLocationName())
+                + ", " + valueOrUnavailable(measurement.getState()) + "\n"
+                + "Date: " + valueOrUnavailable(measurement.getDate()) + "\n"
+                + "Time: " + valueOrUnavailable(measurement.getTime()) + "\n"
+                + "API Reading: " + (apiReading == null ? "Unavailable" : apiReading) + "\n"
+                + "Haze Status: " + hazeStatus + "\n\n"
+                + "Recommendation: " + recommendation;
+
+        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+        shareIntent.setType("text/plain");
+        shareIntent.putExtra(Intent.EXTRA_SUBJECT, "Clean Air – Haze Information");
+        shareIntent.putExtra(Intent.EXTRA_TEXT, summary);
+
+        startActivity(Intent.createChooser(shareIntent, "Share haze information"));
+    }
+
+    private String valueOrUnavailable(String value) {
+        return value == null || value.trim().isEmpty() ? "Unavailable" : value;
+    }
+
+    private void appendOptionalDetail(
+            StringBuilder details,
+            String label,
+            Double value,
+            String unit) {
+        details.append("\n").append(label).append(": ")
+                .append(value == null
+                        ? "Not available"
+                        : String.format(Locale.getDefault(), "%.1f", value) + unit);
+    }
+
     private void displayPressure(HazeMeasurement measurement) {
         if (currentPressureHpa != null) {
             updatePressureDisplay(currentPressureHpa);
@@ -486,6 +644,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void displayNoMeasurement(String message) {
+        currentMeasurement = null;
         tvApiValue.setText("--");
         tvApiStatus.setText("No reading");
         applyApiStatusStyle(-1);
@@ -733,6 +892,13 @@ public class MainActivity extends AppCompatActivity {
                 tvLocation.setText("Choose a location");
             }
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        applySavedLocationIntent(intent);
     }
 
     @Override
