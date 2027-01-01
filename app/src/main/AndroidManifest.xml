@@ -45,15 +45,15 @@
 
         <!-- Haze Reports - Member 4 -->
         <activity
-            android:name=".activities.HazeReportActivity"
+            android:name=".HazeReportActivity"
             android:exported="false" />
 
         <activity
-            android:name=".activities.ApiComparisonActivity"
+            android:name=".ApiComparisonActivity"
             android:exported="false" />
 
         <activity
-            android:name=".activities.HazeRecommendationActivity"
+            android:name=".HazeRecommendationActivity"
             android:exported="false" />
 
         <!-- Haze Measurement - Member 2 -->

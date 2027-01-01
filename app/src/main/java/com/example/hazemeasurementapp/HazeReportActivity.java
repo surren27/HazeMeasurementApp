@@ -1,4 +1,4 @@
-package com.example.hazemeasurementapp.activities;
+package com.example.hazemeasurementapp;
 
 import android.content.Context;
 import android.content.Intent;
@@ -20,8 +20,6 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.hazemeasurementapp.R;
-import com.example.hazemeasurementapp.BottomNavigationHelper;
 import com.example.hazemeasurementapp.adapters.HazeReportAdapter;
 import com.example.hazemeasurementapp.database.FirebaseAuthHelper;
 import com.example.hazemeasurementapp.database.FirebaseHelper;
